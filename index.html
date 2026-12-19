@@ -76,4 +76,13 @@ document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',(
 document.querySelectorAll('.line').forEach(line=>line.addEventListener('click',e=>{if(e.target.tagName==='INPUT')return;if(!line.classList.contains('revealed')){e.preventDefault();line.classList.add('revealed')}}));
 document.getElementById('videoButton').addEventListener('click',async()=>{const notice=document.getElementById('videoNotice');notice.textContent='Chargement de votre vidéo…';const {data,error}=await supabaseClient.storage.from('elea-souvenirs').createSignedUrl('copy_B3967221-34E7-4BEB-9F3C-62DE48F1AD01-compressed.MOV',3600);if(error){notice.textContent='Impossible de charger la vidéo. Réessaie.';return}notice.innerHTML='';const v=document.createElement('video');v.controls=true;v.playsInline=true;v.src=data.signedUrl;notice.appendChild(v)});
 </script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js');
+  });
+}
+</script>
+
 </body></html>
