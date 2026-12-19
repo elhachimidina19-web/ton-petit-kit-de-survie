@@ -1,0 +1,10 @@
+{
+  "name": "two souls",
+  "short_name": "two souls",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff8fa",
+  "theme_color": "#e9aebd",
+  "description": "Two souls, one story."
+}
