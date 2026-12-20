@@ -56,6 +56,23 @@ main{max-width:720px;margin:auto;padding:12px 18px 36px}.screen{display:none;ani
 .category{border:0;border-radius:23px;padding:18px;margin:13px 0;box-shadow:var(--shadow)}.line{display:flex;align-items:flex-start;gap:10px;background:#ffffffa8;border-radius:14px;padding:11px;margin:8px 0;font-size:13px;line-height:1.55}.line input{accent-color:var(--wine);width:18px;height:18px;flex-shrink:0;margin-top:2px}.line span{filter:blur(5px);transition:filter .3s;cursor:pointer}.line.revealed span{filter:none}
 video{width:100%;border-radius:17px;background:#241d20;margin-top:12px}.center{text-align:center}
 @media(min-width:650px){main{padding-top:18px}.grid{grid-template-columns:repeat(3,1fr)}.nav{max-width:600px;left:50%;transform:translateX(-50%);bottom:12px;border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:10px 18px}}
+
+/* Navigation à 6 onglets */
+.nav {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.nav button {
+  min-width: 0;
+  padding-left: 2px;
+  padding-right: 2px;
+  font-size: 10px;
+}
+
+.nav button b {
+  font-size: 20px;
+}
+
 </style>
 </head>
 <body>
@@ -65,6 +82,58 @@ video{width:100%;border-radius:17px;background:#241d20;margin-top:12px}.center{t
 <div class="app hidden" id="app">
 <header class="top"><div class="brand">two souls<span> ♡</span></div><button class="logout" id="logoutButton">Déconnexion</button></header>
 <main>
+
+<section class="screen" id="calendarScreen">
+
+  <div class="eyebrow">♡ À deux, chaque date compte</div>
+  <h1>Notre calendrier 📅</h1>
+  <p class="sub">Tous nos petits et grands rendez-vous au même endroit.</p>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <button class="soft" id="prevMonth">‹</button>
+      <h2 id="calendarMonth" style="margin:0;">Mois</h2>
+      <button class="soft" id="nextMonth">›</button>
+    </div>
+
+    <div id="calendarGrid"
+      style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:20px;text-align:center;">
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Ajouter un moment ♡</h2>
+
+    <input id="eventTitle" placeholder="Nom de l'événement"
+      style="width:100%;padding:13px;border:1px solid var(--line);border-radius:13px;margin:8px 0;">
+
+    <input id="eventDescription" placeholder="Petite description"
+      style="width:100%;padding:13px;border:1px solid var(--line);border-radius:13px;margin:8px 0;">
+
+    <label class="sub">Date</label>
+    <input id="eventDate" type="date"
+      style="width:100%;padding:13px;border:1px solid var(--line);border-radius:13px;margin:8px 0;">
+
+    <label class="sub">Heure</label>
+    <input id="eventTime" type="time"
+      style="width:100%;padding:13px;border:1px solid var(--line);border-radius:13px;margin:8px 0;">
+
+    <button class="primary" id="addEventButton" style="width:100%;margin-top:12px;">
+      Ajouter à notre calendrier ♡
+    </button>
+
+    <p id="calendarMessage" class="notice"></p>
+  </div>
+
+  <div class="card">
+    <h2>Nos prochains moments ✨</h2>
+    <div id="eventList">
+      <p class="sub">Chargement de vos événements...</p>
+    </div>
+  </div>
+
+</section>
+
 <section class="screen active" id="homeScreen"><div class="hero"><div class="eyebrow">A little world for two</div><h1>Bienvenue dans notre univers.</h1><p>Un endroit rempli de mots doux, de souvenirs et de petites surprises.</p><button class="primary" data-go="messagesScreen">Un petit mot pour toi ♡</button></div>
 <div class="love-card">
   <div class="love-kicker">♡ DEPUIS LE DÉBUT DE NOUS ♡</div>
@@ -100,7 +169,28 @@ video{width:100%;border-radius:17px;background:#241d20;margin-top:12px}.center{t
 <section class="screen" id="petScreen"><div class="eyebrow">Une aventure à deux</div><h1>Notre petit monde 🐾</h1><p class="sub">Adoptez un compagnon ensemble et prenez-en soin toutes les deux.</p><div class="card lilac center"><div style="font-size:48px">🐶 🦦 🦖</div><h2>Un nouveau petit colocataire ?</h2><p class="notice">Vous pourrez choisir votre animal ici, lui donner un prénom, le nourrir, jouer avec lui et décorer sa maison.</p><p class="notice">Le jeu partagé arrive bientôt ♡</p></div></section>
 <section class="screen" id="letterScreen"><div class="eyebrow">Quelques mots pour toi</div><h1>Joyeux anniversaire mon cœur ♡</h1><div class="letter"><p>Joyeux anniversaire mon cœur. ❤️ Aujourd’hui, on célèbre une année de plus pour toi, mais aussi nos 3 mois à nous, et je ne pouvais pas rêver d’une plus belle personne avec qui partager ces moments. Je t’aime de tout mon cœur, bien plus que les mots ne sauront jamais l’expliquer. Et quand je pense à mon avenir, peu importe ce qu’il me réserve, il y a une personne que j’y vois naturellement, et c’est toi. J’ai envie de continuer à grandir à tes côtés, de créer encore des milliers de souvenirs avec toi et de découvrir tout ce que la vie nous réserve. Je t’aime Elea. ❤️</p><p class="center">Avec tout mon amour ♡</p></div></section>
 </main>
-<nav class="nav"><button class="active" data-screen="homeScreen"><b>⌂</b>Accueil</button><button data-screen="videoScreen"><b>▷</b>Vidéo</button><button data-screen="messagesScreen"><b>♡</b>Messages</button><button data-screen="memoriesScreen"><b>▧</b>Souvenirs</button><button data-screen="petScreen"><b>🐾</b>Notre monde</button></nav>
+
+<nav class="nav">
+  <button class="active" data-screen="homeScreen">
+    <b>⌂</b>Accueil
+  </button>
+  <button data-screen="videoScreen">
+    <b>▷</b>Vidéo
+  </button>
+  <button data-screen="messagesScreen">
+    <b>♡</b>Messages
+  </button>
+  <button data-screen="memoriesScreen">
+    <b>▧</b>Souvenirs
+  </button>
+  <button data-screen="petScreen">
+    <b>🐾</b>Notre monde
+  </button>
+  <button data-screen="calendarScreen">
+    <b>♡</b>Calendrier
+  </button>
+</nav>
+
 </div>
 <script>
 const SUPABASE_URL='https://qofeuuhiumzosiqrgvaf.supabase.co';
