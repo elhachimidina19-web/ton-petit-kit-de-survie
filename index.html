@@ -11,6 +11,35 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>two souls ♡</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+/* Animation de la pensée du jour */
+@keyframes softReveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.thought-card .eyebrow {
+  animation: softReveal 0.6s ease both;
+}
+
+.thought-card h2 {
+  animation: softReveal 0.8s ease 0.1s both;
+}
+
+.thought-card p {
+  animation: softReveal 0.8s ease 0.25s both;
+}
+
+.daily-signature {
+  animation: softReveal 0.8s ease 0.4s both;
+}
+
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap');
 :root{--bg:#fbf6f7;--ink:#49343e;--muted:#987f89;--wine:#873e59;--line:#f0e3e8;--shadow:0 12px 32px #64354812}
