@@ -52,7 +52,16 @@ video{width:100%;border-radius:17px;background:#241d20;margin-top:12px}.center{t
 <button class="bubble lilac" data-go="messagesScreen"><span class="emoji">💌</span><strong>Mots doux</strong><small>À ouvrir selon ton humeur</small></button>
 <button class="bubble peach" data-go="memoriesScreen"><span class="emoji">📸</span><strong>Souvenirs</strong><small>Nos moments précieux</small></button>
 <button class="bubble mint" data-go="petScreen"><span class="emoji">🐾</span><strong>Notre petit monde</strong><small>Un compagnon à deux</small></button></div>
-<div class="card thought-card"><div class="eyebrow">Une petite pensée</div><h2>Two souls, one story.</h2><p>Chaque instant avec toi devient un souvenir que j'ai envie de garder.</p></div>
+<div class="card thought-card">
+  <div class="eyebrow">♡ PENSÉE DU JOUR ♡</div>
+  <h2 id="dailyThoughtTitle">Two souls, one story.</h2>
+  <p id="dailyThoughtText">
+    Chaque instant avec toi devient un souvenir que j'ai envie de garder.
+  </p>
+  <div class="daily-signature">
+    Un petit rappel, juste pour toi ♡
+  </div>
+</div>
 <div class="card letter-card"><h2>Une lettre pour toi ♡</h2><p class="sub">Un petit message à relire quand tu veux.</p><button class="soft" data-go="letterScreen">Relire ma lettre</button></div></section>
 <section class="screen" id="videoScreen"><div class="eyebrow">Nos souvenirs en images</div><h1>Une vidéo rien que pour toi 🎞️</h1><p class="sub">J'ai rassemblé quelques souvenirs et quelques mots pour toi.</p><div class="card"><button class="primary" id="videoButton">Lancer notre vidéo ♡</button><p id="videoNotice" class="notice"></p></div></section>
 <section class="screen" id="messagesScreen"><div class="eyebrow">À ouvrir quand tu en as besoin</div><h1>Un peu d'amour, à tout moment 💌</h1><p class="sub">Touche une phrase pour la découvrir, puis coche-la si tu veux la garder.</p>
@@ -156,6 +165,43 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js');
   });
 }
+</script>
+
+<script>
+(function setDailyThought() {
+  const thoughts = [
+    ["Tu es mon endroit préféré.", "Peu importe où l'on se trouve, je me sens chez moi quand je suis avec toi."],
+    ["Je te choisirais encore.", "Dans mille vies différentes, j'espère toujours retrouver le chemin vers toi."],
+    ["Tu rends les jours plus doux.", "Même les journées ordinaires deviennent spéciales quand je peux les partager avec toi."],
+    ["J'aime notre petit nous.", "Nos habitudes, nos délires et tous ces petits instants qui n'appartiennent qu'à nous."],
+    ["Tu comptes énormément.", "J'espère que tu n'oublies jamais la place précieuse que tu as dans mon cœur."],
+    ["Un peu plus près de toi.", "J'ai hâte de vivre encore plein de premières fois et de souvenirs à tes côtés."],
+    ["Mon sourire a souvent ton prénom.", "Il suffit parfois que je pense à toi pour que ma journée change de couleur."],
+    ["On écrit notre histoire.", "Pas besoin qu'elle soit parfaite : je veux simplement qu'elle soit la nôtre."],
+    ["Je suis fière de nous.", "De tout ce qu'on construit, de nos efforts et de chaque petit pas ensemble."],
+    ["Tu es ma belle surprise.", "Je ne savais pas que certaines personnes pouvaient rendre la vie aussi jolie."],
+    ["Garde ceci en tête.", "Tu mérites de te sentir aimée, rassurée et appréciée, aujourd'hui et tous les jours."],
+    ["J'ai encore tant de choses à vivre avec toi.", "Des voyages, des fous rires, des soirées tranquilles et des souvenirs par milliers."],
+    ["Même à distance, tout près.", "Tu as une petite place dans chacune de mes pensées, où que je sois."],
+    ["Merci d'être toi.", "C'est aussi simple que ça : ta présence rend mon monde plus beau."],
+    ["La suite nous appartient.", "Et j'ai hâte de découvrir chaque chapitre de notre histoire avec toi."]
+  ];
+
+  const title = document.getElementById("dailyThoughtTitle");
+  const text = document.getElementById("dailyThoughtText");
+
+  if (!title || !text) return;
+
+  const now = new Date();
+  const day = Math.floor(
+    Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000
+  );
+
+  const thought = thoughts[((day % thoughts.length) + thoughts.length) % thoughts.length];
+
+  title.textContent = thought[0];
+  text.textContent = thought[1];
+})();
 </script>
 
 </body></html>
