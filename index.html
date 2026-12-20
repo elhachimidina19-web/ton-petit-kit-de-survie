@@ -85,37 +85,74 @@ document.querySelectorAll('.line').forEach(line=>line.addEventListener('click',e
 document.getElementById('videoButton').addEventListener('click',async()=>{const notice=document.getElementById('videoNotice');notice.textContent='Chargement de votre vidéo…';const {data,error}=await supabaseClient.storage.from('elea-souvenirs').createSignedUrl('copy_B3967221-34E7-4BEB-9F3C-62DE48F1AD01-compressed.MOV',3600);if(error){notice.textContent='Impossible de charger la vidéo. Réessaie.';return}notice.innerHTML='';const v=document.createElement('video');v.controls=true;v.playsInline=true;v.src=data.signedUrl;notice.appendChild(v)});
 </script>
 <script>
+
 function updateLoveCounter() {
-  const startDate = new Date(2026, 6, 31, 20, 0, 0);
+  const start = new Date(2026, 6, 31, 20, 0, 0);
   const now = new Date();
+  const el = document.getElementById('loveCounter');
 
-  let seconds = Math.floor((now - startDate) / 1000);
+  if (!el) return;
 
-  if (seconds < 0) {
-    document.getElementById('loveCounter').textContent =
-      'Notre histoire commence bientôt ♡';
+  if (now < start) {
+    el.textContent = 'Notre histoire commence bientôt ♡';
     return;
   }
 
-  const days = Math.floor(seconds / 86400);
-  seconds %= 86400;
+  let months =
+    (now.getFullYear() - start.getFullYear()) * 12
+    + now.getMonth() - start.getMonth();
 
-  const hours = Math.floor(seconds / 3600);
-  seconds %= 3600;
+  function anniversary(m) {
+    const year = start.getFullYear()
+      + Math.floor((start.getMonth() + m) / 12);
+    const month = (start.getMonth() + m) % 12;
+    const day = Math.min(
+      start.getDate(),
+      new Date(year, month + 1, 0).getDate()
+    );
+    return new Date(year, month, day, 20, 0, 0);
+  }
 
-  const minutes = Math.floor(seconds / 60);
-  seconds %= 60;
+  if (now < anniversary(months)) months--;
 
-  document.getElementById('loveCounter').innerHTML = `
-    <span><b>${days}</b><small> jours</small></span>
-    <span><b>${hours}</b><small> heures</small></span>
-    <span><b>${minutes}</b><small> minutes</small></span>
-    <span><b>${seconds}</b><small> secondes</small></span>
-  `;
+  let rest = Math.floor((now - anniversary(months)) / 1000);
+
+  const days = Math.floor(rest / 86400);
+  rest %= 86400;
+
+  const hours = Math.floor(rest / 3600);
+  rest %= 3600;
+
+  const minutes = Math.floor(rest / 60);
+  const seconds = rest % 60;
+
+  const values = [
+    [months, 'MOIS'],
+    [days, 'JOURS'],
+    [hours, 'HEURES'],
+    [minutes, 'MINUTES'],
+    [seconds, 'SECONDES']
+  ];
+
+  el.style.display = 'grid';
+  el.style.gridTemplateColumns = 'repeat(2,minmax(0,1fr))';
+  el.style.gap = '10px';
+
+  el.innerHTML = values.map(([n, label], i) => `
+    <div style="background:white;border-radius:15px;padding:13px 5px;${i === 4 ? 'grid-column:1/-1;' : ''}">
+      <div style="font-size:25px;font-weight:700;color:#71364e;">
+        ${String(n).padStart(2,'0')}
+      </div>
+      <div style="font-size:10px;letter-spacing:1px;color:#914c65;">
+        ${label}
+      </div>
+    </div>
+  `).join('');
 }
 
 updateLoveCounter();
 setInterval(updateLoveCounter, 1000);
+
 </script>
 
 <script>
