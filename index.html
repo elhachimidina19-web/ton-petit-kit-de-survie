@@ -84,6 +84,39 @@ document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',(
 document.querySelectorAll('.line').forEach(line=>line.addEventListener('click',e=>{if(e.target.tagName==='INPUT')return;if(!line.classList.contains('revealed')){e.preventDefault();line.classList.add('revealed')}}));
 document.getElementById('videoButton').addEventListener('click',async()=>{const notice=document.getElementById('videoNotice');notice.textContent='Chargement de votre vidéo…';const {data,error}=await supabaseClient.storage.from('elea-souvenirs').createSignedUrl('copy_B3967221-34E7-4BEB-9F3C-62DE48F1AD01-compressed.MOV',3600);if(error){notice.textContent='Impossible de charger la vidéo. Réessaie.';return}notice.innerHTML='';const v=document.createElement('video');v.controls=true;v.playsInline=true;v.src=data.signedUrl;notice.appendChild(v)});
 </script>
+<script>
+function updateLoveCounter() {
+  const startDate = new Date(2026, 6, 31, 20, 0, 0);
+  const now = new Date();
+
+  let seconds = Math.floor((now - startDate) / 1000);
+
+  if (seconds < 0) {
+    document.getElementById('loveCounter').textContent =
+      'Notre histoire commence bientôt ♡';
+    return;
+  }
+
+  const days = Math.floor(seconds / 86400);
+  seconds %= 86400;
+
+  const hours = Math.floor(seconds / 3600);
+  seconds %= 3600;
+
+  const minutes = Math.floor(seconds / 60);
+  seconds %= 60;
+
+  document.getElementById('loveCounter').innerHTML = `
+    <span><b>${days}</b><small> jours</small></span>
+    <span><b>${hours}</b><small> heures</small></span>
+    <span><b>${minutes}</b><small> minutes</small></span>
+    <span><b>${seconds}</b><small> secondes</small></span>
+  `;
+}
+
+updateLoveCounter();
+setInterval(updateLoveCounter, 1000);
+</script>
 
 <script>
 if ('serviceWorker' in navigator) {
