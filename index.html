@@ -275,6 +275,97 @@ function updateLoveCounter() {
 updateLoveCounter();
 setInterval(updateLoveCounter, 1000);
 
+
+// ===== CALENDRIER TWO SOULS =====
+
+let calendarDate = new Date();
+let selectedCalendarDate = null;
+
+const calendarMonth = document.getElementById('calendarMonth');
+const calendarGrid = document.getElementById('calendarGrid');
+const prevMonth = document.getElementById('prevMonth');
+const nextMonth = document.getElementById('nextMonth');
+
+function renderCalendar() {
+  if (!calendarMonth || !calendarGrid) return;
+
+  const year = calendarDate.getFullYear();
+  const month = calendarDate.getMonth();
+
+  calendarMonth.textContent = new Date(year, month, 1)
+    .toLocaleDateString('fr-BE', {
+      month: 'long',
+      year: 'numeric'
+    });
+
+  calendarGrid.innerHTML = '';
+
+  const weekdays = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+
+  weekdays.forEach(day => {
+    const cell = document.createElement('div');
+    cell.textContent = day;
+    cell.style.fontWeight = '700';
+    cell.style.color = '#914c65';
+    cell.style.padding = '8px 0';
+    calendarGrid.appendChild(cell);
+  });
+
+  const firstDay = (new Date(year, month, 1).getDay() + 6) % 7;
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+  for (let i = 0; i < firstDay; i++) {
+    calendarGrid.appendChild(document.createElement('div'));
+  }
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const cell = document.createElement('button');
+    cell.textContent = day;
+    cell.type = 'button';
+
+    cell.style.cssText = `
+      border:0;
+      border-radius:12px;
+      padding:12px 0;
+      background:#fbeaf0;
+      color:#71364e;
+      font-size:15px;
+    `;
+
+    cell.addEventListener('click', () => {
+      selectedCalendarDate = new Date(year, month, day);
+      document.getElementById('eventDate').value =
+        `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+
+      renderCalendar();
+    });
+
+    if (
+      selectedCalendarDate &&
+      selectedCalendarDate.getFullYear() === year &&
+      selectedCalendarDate.getMonth() === month &&
+      selectedCalendarDate.getDate() === day
+    ) {
+      cell.style.background = '#873d5b';
+      cell.style.color = 'white';
+    }
+
+    calendarGrid.appendChild(cell);
+  }
+}
+
+prevMonth?.addEventListener('click', () => {
+  calendarDate.setMonth(calendarDate.getMonth() - 1);
+  renderCalendar();
+});
+
+nextMonth?.addEventListener('click', () => {
+  calendarDate.setMonth(calendarDate.getMonth() + 1);
+  renderCalendar();
+});
+
+renderCalendar();
+
 </script>
 <script>
 if ('serviceWorker' in navigator) {
