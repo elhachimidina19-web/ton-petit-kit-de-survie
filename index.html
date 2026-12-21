@@ -822,6 +822,7 @@ function renderPets() {
 
 let currentUserId = null;
 
+
 async function loadSharedPets() {
   const { data: { user }, error: userError } =
     await supabaseClient.auth.getUser();
@@ -844,9 +845,50 @@ async function loadSharedPets() {
     return;
   }
 
-  sharedPets = data || [];
+  const now = new Date();
+  const updatedPets = [];
+
+  for (const pet of (data || [])) {
+    const lastUpdate = new Date(
+      pet.last_needs_update || pet.created_at
+    );
+
+    const elapsedHours = Math.max(
+      0,
+      Math.floor((now - lastUpdate) / 3600000)
+    );
+
+    if (elapsedHours >= 1) {
+      const updated = {
+        hunger: Math.max(0, pet.hunger - elapsedHours * 2),
+        cleanliness: Math.max(0, pet.cleanliness - elapsedHours),
+        happiness: Math.max(0, pet.happiness - Math.floor(elapsedHours / 2)),
+        energy: Math.min(100, pet.energy + elapsedHours),
+        last_needs_update: new Date(
+          lastUpdate.getTime() + elapsedHours * 3600000
+        ).toISOString()
+      };
+
+      const { error: updateError } = await supabaseClient
+        .from('couple_pets')
+        .update(updated)
+        .eq('id', pet.id);
+
+      if (updateError) {
+        console.error(updateError);
+        updatedPets.push(pet);
+      } else {
+        updatedPets.push({ ...pet, ...updated });
+      }
+    } else {
+      updatedPets.push(pet);
+    }
+  }
+
+  sharedPets = updatedPets;
   renderPets();
 }
+
 
 async function adoptPet() {
   const name = petNameInput.value.trim();
