@@ -815,6 +815,61 @@ function renderPets() {
       card.appendChild(line);
     });
 
+async function careForPet(petId, action) {
+  const pet = sharedPets.find(p => p.id === petId);
+  if (!pet) return;
+
+  const changes = {
+    feed: {
+      hunger: 25,
+      happiness: 3
+    },
+    cuddle: {
+      happiness: 20,
+      energy: 3
+    },
+    play: {
+      happiness: 25,
+      energy: -15,
+      hunger: -5
+    },
+    wash: {
+      cleanliness: 35,
+      energy: -5
+    }
+  };
+
+  const change = changes[action];
+  if (!change) return;
+
+  const updated = {
+    last_needs_update: new Date().toISOString()
+  };
+
+  ['hunger', 'cleanliness', 'energy', 'happiness'].forEach(key => {
+    if (change[key] !== undefined) {
+      updated[key] = Math.max(
+        0,
+        Math.min(100, pet[key] + change[key])
+      );
+    }
+  });
+
+  const { error } = await supabaseClient
+    .from('couple_pets')
+    .update(updated)
+    .eq('id', petId);
+
+  if (error) {
+    showPetMessage('Oups, impossible de s’occuper de ce compagnon.');
+    console.error(error);
+    return;
+  }
+
+  showPetMessage('Un joli moment partagé avec votre compagnon ♡');
+  await loadSharedPets();
+}
+
     petsDisplay.appendChild(card);
   });
 }
@@ -889,6 +944,61 @@ async function loadSharedPets() {
   renderPets();
 }
 
+
+async function careForPet(petId, action) {
+  const pet = sharedPets.find(p => p.id === petId);
+  if (!pet) return;
+
+  const changes = {
+    feed: {
+      hunger: 25,
+      happiness: 3
+    },
+    cuddle: {
+      happiness: 20,
+      energy: 3
+    },
+    play: {
+      happiness: 25,
+      energy: -15,
+      hunger: -5
+    },
+    wash: {
+      cleanliness: 35,
+      energy: -5
+    }
+  };
+
+  const change = changes[action];
+  if (!change) return;
+
+  const updated = {
+    last_needs_update: new Date().toISOString()
+  };
+
+  ['hunger', 'cleanliness', 'energy', 'happiness'].forEach(key => {
+    if (change[key] !== undefined) {
+      updated[key] = Math.max(
+        0,
+        Math.min(100, pet[key] + change[key])
+      );
+    }
+  });
+
+  const { error } = await supabaseClient
+    .from('couple_pets')
+    .update(updated)
+    .eq('id', petId);
+
+  if (error) {
+    showPetMessage('Oups, impossible de s’occuper de ce compagnon.');
+    console.error(error);
+    return;
+  }
+
+  showPetMessage('Un joli moment partagé avec votre compagnon ♡');
+  await loadSharedPets();
+}
 
 async function adoptPet() {
   const name = petNameInput.value.trim();
