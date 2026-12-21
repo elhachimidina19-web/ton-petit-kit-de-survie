@@ -299,7 +299,23 @@ function renderCalendar() {
     });
 
   calendarGrid.innerHTML = '';
+let monthCount = (window.coupleEvents || []).filter(event => {
+  const parts = event.event_date.split('-');
+  return Number(parts[0]) === year &&
+         Number(parts[1]) - 1 === month;
+}).length;
 
+let counter = document.getElementById('calendarEventCount');
+
+if (!counter) {
+  counter = document.createElement('p');
+  counter.id = 'calendarEventCount';
+  counter.style.textAlign = 'center';
+  counter.style.color = '#914c65';
+  calendarGrid.parentElement.insertBefore(counter, calendarGrid);
+}
+
+counter.textContent = `♡ ${monthCount} rendez-vous ce mois-ci`;
   const weekdays = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
 
   weekdays.forEach(day => {
@@ -320,7 +336,27 @@ function renderCalendar() {
 
   for (let day = 1; day <= daysInMonth; day++) {
     const cell = document.createElement('button');
-    cell.textContent = day;
+  cell.textContent = day;
+
+const dateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+
+const hasEvents = (window.coupleEvents || []).some(
+  event => event.event_date === dateKey
+);
+
+cell.style.display = 'flex';
+cell.style.flexDirection = 'column';
+cell.style.alignItems = 'center';
+cell.style.justifyContent = 'center';
+cell.style.gap = '3px';
+
+if (hasEvents) {
+  const heart = document.createElement('span');
+  heart.textContent = '♥';
+  heart.style.fontSize = '10px';
+  heart.style.color = '#c65b83';
+  cell.appendChild(heart);
+}
     cell.type = 'button';
 
     cell.style.cssText = `
@@ -507,7 +543,10 @@ async function loadCoupleEvents() {
   }
 
   coupleEvents = data || [];
-  renderEventList();
+window.coupleEvents = coupleEvents;
+
+renderEventList();
+renderCalendar();
 }
 
 async function addCoupleEvent() {
