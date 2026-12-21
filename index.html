@@ -721,4 +721,161 @@ startCalendarSync();
 
 </script>
 
+<script>
+// ===== TWO SOULS : ADOPTION DES ANIMAUX =====
+
+const petNameInput = document.getElementById('petName');
+const petTypeInput = document.getElementById('petType');
+const adoptPetButton = document.getElementById('adoptPetButton');
+const petsDisplay = document.getElementById('petsDisplay');
+const petMessage = document.getElementById('petMessage');
+
+let sharedPets = [];
+
+const petDetails = {
+  border_collie: { emoji: '🐶', label: 'Border Collie' },
+  dog: { emoji: '🐕', label: 'Chien' },
+  otter: { emoji: '🦦', label: 'Loutre' },
+  dinosaur: { emoji: '🦖', label: 'Dinosaure' }
+};
+
+function showPetMessage(message) {
+  if (petMessage) petMessage.textContent = message;
+}
+
+function renderPets() {
+  if (!petsDisplay) return;
+
+  petsDisplay.innerHTML = '';
+
+  if (sharedPets.length === 0) {
+    petsDisplay.textContent = 'Vos deux compagnons attendent leur adoption ♡';
+    return;
+  }
+
+  sharedPets.forEach(pet => {
+    const details = petDetails[pet.animal_type];
+
+    const card = document.createElement('div');
+    card.className = 'card center';
+    card.style.marginTop = '12px';
+
+    const image = document.createElement('div');
+    image.style.fontSize = '64px';
+    image.textContent = details.emoji;
+
+    const name = document.createElement('h2');
+    name.textContent = pet.pet_name;
+
+    const type = document.createElement('p');
+    type.className = 'sub';
+    type.textContent = details.label;
+
+    const owner = document.createElement('p');
+    owner.className = 'notice';
+    owner.textContent =
+      pet.owner_id === currentUserId
+        ? 'Ton compagnon ♡'
+        : 'Le compagnon d’Elea ♡';
+
+    card.append(image, name, type, owner);
+    petsDisplay.appendChild(card);
+  });
+}
+
+let currentUserId = null;
+
+async function loadSharedPets() {
+  const { data: { user }, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !user) {
+    showPetMessage('Connecte-toi pour retrouver vos animaux.');
+    return;
+  }
+
+  currentUserId = user.id;
+
+  const { data, error } = await supabaseClient
+    .from('couple_pets')
+    .select('*')
+    .order('created_at', { ascending: true });
+
+  if (error) {
+    showPetMessage('Impossible de charger vos compagnons.');
+    console.error(error);
+    return;
+  }
+
+  sharedPets = data || [];
+  renderPets();
+}
+
+async function adoptPet() {
+  const name = petNameInput.value.trim();
+  const type = petTypeInput.value;
+
+  if (!name) {
+    showPetMessage('Choisis d’abord un prénom ♡');
+    return;
+  }
+
+  adoptPetButton.disabled = true;
+  showPetMessage('Préparation de l’adoption...');
+
+  const { data: { user }, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !user) {
+    showPetMessage('Connecte-toi avant d’adopter.');
+    adoptPetButton.disabled = false;
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from('couple_pets')
+    .insert([{
+      owner_id: user.id,
+      animal_type: type,
+      pet_name: name
+    }]);
+
+  adoptPetButton.disabled = false;
+
+  if (error) {
+    showPetMessage(
+      error.code === '23505'
+        ? 'Tu as déjà adopté ton compagnon ♡'
+        : 'Une erreur est survenue pendant l’adoption.'
+    );
+    console.error(error);
+    return;
+  }
+
+  petNameInput.value = '';
+  showPetMessage('Bienvenue dans la famille ! ♡');
+
+  await loadSharedPets();
+}
+
+adoptPetButton?.addEventListener('click', adoptPet);
+
+// Synchronisation des adoptions entre les deux téléphones
+loadSharedPets();
+
+supabaseClient
+  .channel('two-souls-pets')
+  .on(
+    'postgres_changes',
+    {
+      event: '*',
+      schema: 'public',
+      table: 'couple_pets'
+    },
+    () => loadSharedPets()
+  )
+  .subscribe();
+
+</script>
+
 </body></html>
