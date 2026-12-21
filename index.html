@@ -412,4 +412,223 @@ if ('serviceWorker' in navigator) {
 })();
 </script>
 
+
+<script>
+// ===== TWO SOULS : CALENDRIER SUPABASE =====
+
+const calendarClient = supabaseClient;
+
+const eventTitleInput = document.getElementById('eventTitle');
+const eventDescriptionInput = document.getElementById('eventDescription');
+const eventDateInput = document.getElementById('eventDate');
+const eventTimeInput = document.getElementById('eventTime');
+const addEventButton = document.getElementById('addEventButton');
+const eventList = document.getElementById('eventList');
+const calendarMessage = document.getElementById('calendarMessage');
+
+let coupleEvents = [];
+let calendarChannel = null;
+
+function showCalendarMessage(message) {
+  if (calendarMessage) calendarMessage.textContent = message;
+}
+
+function formatEventDate(date, time) {
+  const parts = date.split('-');
+  const formatted = new Date(
+    Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])
+  ).toLocaleDateString('fr-BE', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric'
+  });
+
+  return formatted + (time ? ' à ' + time.slice(0, 5) : '');
+}
+
+function renderEventList() {
+  if (!eventList) return;
+
+  eventList.innerHTML = '';
+
+  if (coupleEvents.length === 0) {
+    eventList.textContent = 'Aucun rendez-vous pour le moment ♡';
+    return;
+  }
+
+  coupleEvents.forEach(event => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.style.marginTop = '12px';
+
+    const title = document.createElement('h3');
+    title.textContent = event.title;
+
+    const date = document.createElement('p');
+    date.className = 'sub';
+    date.textContent = formatEventDate(event.event_date, event.event_time);
+
+    const description = document.createElement('p');
+    description.textContent = event.description || '';
+
+    const editButton = document.createElement('button');
+    editButton.className = 'soft';
+    editButton.textContent = 'Modifier';
+
+    editButton.addEventListener('click', () => editCoupleEvent(event));
+
+    const deleteButton = document.createElement('button');
+    deleteButton.className = 'soft';
+    deleteButton.textContent = 'Supprimer';
+
+    deleteButton.addEventListener('click', () => deleteCoupleEvent(event.id));
+
+    card.append(title, date, description, editButton, deleteButton);
+    eventList.appendChild(card);
+  });
+}
+
+async function loadCoupleEvents() {
+  if (!eventList) return;
+
+  eventList.textContent = 'Chargement des événements...';
+
+  const { data, error } = await calendarClient
+    .from('couple_events')
+    .select('*')
+    .order('event_date', { ascending: true })
+    .order('event_time', { ascending: true });
+
+  if (error) {
+    eventList.textContent = 'Impossible de charger les événements.';
+    console.error('Erreur calendrier :', error);
+    return;
+  }
+
+  coupleEvents = data || [];
+  renderEventList();
+}
+
+async function addCoupleEvent() {
+  const title = eventTitleInput?.value.trim();
+  const description = eventDescriptionInput?.value.trim() || '';
+  const date = eventDateInput?.value;
+  const time = eventTimeInput?.value || null;
+
+  if (!title || !date) {
+    showCalendarMessage('Ajoute au moins un titre et une date ♡');
+    return;
+  }
+
+  addEventButton.disabled = true;
+  showCalendarMessage('Ajout en cours...');
+
+  const { error } = await calendarClient
+    .from('couple_events')
+    .insert([{
+      title,
+      description,
+      event_date: date,
+      event_time: time
+    }]);
+
+  addEventButton.disabled = false;
+
+  if (error) {
+    showCalendarMessage('Erreur pendant l’ajout. Réessaie.');
+    console.error(error);
+    return;
+  }
+
+  eventTitleInput.value = '';
+  eventDescriptionInput.value = '';
+  eventTimeInput.value = '';
+  showCalendarMessage('Votre moment a été ajouté ♡');
+
+  await loadCoupleEvents();
+}
+
+async function editCoupleEvent(event) {
+  const title = prompt('Modifier le titre :', event.title);
+  if (title === null) return;
+
+  const description = prompt(
+    'Modifier la description :',
+    event.description || ''
+  );
+  if (description === null) return;
+
+  const date = prompt(
+    'Modifier la date (AAAA-MM-JJ) :',
+    event.event_date
+  );
+  if (date === null) return;
+
+  const time = prompt(
+    'Modifier l’heure (HH:MM, laisser vide si aucune) :',
+    event.event_time ? event.event_time.slice(0, 5) : ''
+  );
+  if (time === null) return;
+
+  const { error } = await calendarClient
+    .from('couple_events')
+    .update({
+      title: title.trim(),
+      description: description.trim(),
+      event_date: date,
+      event_time: time.trim() || null
+    })
+    .eq('id', event.id);
+
+  if (error) {
+    alert('Impossible de modifier cet événement.');
+    console.error(error);
+    return;
+  }
+
+  await loadCoupleEvents();
+}
+
+async function deleteCoupleEvent(id) {
+  if (!confirm('Supprimer ce rendez-vous ?')) return;
+
+  const { error } = await calendarClient
+    .from('couple_events')
+    .delete()
+    .eq('id', id);
+
+  if (error) {
+    alert('Impossible de supprimer cet événement.');
+    console.error(error);
+    return;
+  }
+
+  await loadCoupleEvents();
+}
+
+addEventButton?.addEventListener('click', addCoupleEvent);
+
+// Synchronisation en direct entre les deux téléphones
+async function startCalendarSync() {
+  await loadCoupleEvents();
+
+  calendarChannel = calendarClient
+    .channel('two-souls-calendar')
+    .on(
+      'postgres_changes',
+      {
+        event: '*',
+        schema: 'public',
+        table: 'couple_events'
+      },
+      () => loadCoupleEvents()
+    )
+    .subscribe();
+}
+
+startCalendarSync();
+
+</script>
+
 </body></html>
