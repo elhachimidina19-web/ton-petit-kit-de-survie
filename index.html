@@ -743,6 +743,7 @@ function showPetMessage(message) {
   if (petMessage) petMessage.textContent = message;
 }
 
+
 function renderPets() {
   if (!petsDisplay) return;
 
@@ -778,10 +779,46 @@ function renderPets() {
         ? 'Ton compagnon ♡'
         : 'Le compagnon d’Elea ♡';
 
+    const needs = [
+      { label: '🍓 Faim', value: pet.hunger },
+      { label: '🧼 Propreté', value: pet.cleanliness },
+      { label: '⚡ Énergie', value: pet.energy },
+      { label: '💗 Bonheur', value: pet.happiness }
+    ];
+
     card.append(image, name, type, owner);
+
+    needs.forEach(need => {
+      const line = document.createElement('div');
+      line.style.textAlign = 'left';
+      line.style.margin = '12px 0';
+
+      const label = document.createElement('div');
+      label.textContent = `${need.label} · ${need.value}/100`;
+      label.style.fontSize = '13px';
+
+      const bar = document.createElement('div');
+      bar.style.height = '9px';
+      bar.style.background = '#f2dce5';
+      bar.style.borderRadius = '20px';
+      bar.style.overflow = 'hidden';
+
+      const fill = document.createElement('div');
+      fill.style.height = '100%';
+      fill.style.width = `${need.value}%`;
+      fill.style.background = '#bd718c';
+      fill.style.borderRadius = '20px';
+      fill.style.transition = 'width .4s ease';
+
+      bar.appendChild(fill);
+      line.append(label, bar);
+      card.appendChild(line);
+    });
+
     petsDisplay.appendChild(card);
   });
 }
+
 
 let currentUserId = null;
 
