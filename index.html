@@ -315,6 +315,10 @@ body.reader-mode .reader-page{height:38dvh!important;min-height:260px!important;
 /* Mise en page roman : pages généreuses et paragraphes aérés */
 body.reader-mode .reader-page{height:64dvh!important;min-height:520px!important;max-height:900px!important;flex:0 0 auto!important;width:100%!important;padding:clamp(18px,4vw,30px)!important;font-size:clamp(18px,2.4vh,21px)!important;line-height:1.55!important;white-space:pre-wrap!important;overflow:hidden!important}
 
+
+/* Lecture aérée mais resserrée : une ligne par phrase/dialogue, sans blanc artificiel */
+body.reader-mode .reader-page{height:64dvh!important;min-height:520px!important;max-height:900px!important;flex:0 0 auto!important;width:100%!important;padding:clamp(18px,4vw,30px)!important;font-size:23px!important;line-height:1.45!important;white-space:pre-wrap!important;overflow:hidden!important}
+
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
@@ -1860,54 +1864,40 @@ petChannel = supabaseClient
  }
  function paginate(content){
    const page=$('readerPage');
-   const rect=page.getBoundingClientRect();
-   const style=getComputedStyle(page);
+   const width=Math.max(280,window.innerWidth-28);
+   const height=Math.max(420,window.innerHeight*.64);
    const probe=page.cloneNode(false);
    probe.removeAttribute('id');
    probe.style.cssText=[
      'position:fixed','left:-10000px','top:0','visibility:hidden','display:block',
-     'width:'+Math.max(280,rect.width||window.innerWidth-28)+'px',
-     'height:'+Math.max(360,Math.min(window.innerHeight*.68,rect.height||window.innerHeight*.64))+'px',
-     'min-height:0','max-height:none','overflow:visible','box-sizing:border-box',
-     'padding:clamp(18px,4vw,30px)',"font-family:Georgia,'Times New Roman',serif",
-     'font-size:clamp(18px,2.4vh,21px)','line-height:1.55','font-weight:400',
-     'letter-spacing:normal','white-space:pre-wrap','overflow-wrap:anywhere'
+     'width:'+width+'px','height:'+height+'px','min-height:0','max-height:none',
+     'overflow:visible','box-sizing:border-box','padding:clamp(18px,4vw,30px)',
+     "font-family:Georgia,'Times New Roman',serif",'font-size:23px','line-height:1.45',
+     'font-weight:400','letter-spacing:normal','white-space:pre-wrap','overflow-wrap:anywhere'
    ].join(';');
    document.body.appendChild(probe);
    const result=[];let current='';
    const fits=value=>{probe.textContent=value;return probe.scrollHeight<=probe.clientHeight+1;};
    const flush=()=>{if(current.trim())result.push(current.trim());current='';};
-   const addBlock=block=>{
-     const candidate=current?current+'\n\n'+block:block;
+   const addLine=line=>{
+     const candidate=current?current+'\n'+line:line;
      if(fits(candidate)){current=candidate;return;}
      if(current)flush();
-     if(fits(block)){current=block;return;}
-     // Paragraphes exceptionnellement longs : ne couper qu'entre les phrases.
-     const sentences=block.match(/[^.!?]+[.!?]+(?:[”’"')\]]*)|[^.!?]+$/g)||[block];
-     let part='';
-     sentences.forEach(sentence=>{
-       const next=part?part+' '+sentence.trim():sentence.trim();
-       if(part&&!fits(next)){addBlock(part);part=sentence.trim();}
-       else if(!part&&!fits(next)){addLongText(next);part='';}
-       else part=next;
-     });
-     if(part)addBlock(part);
-   };
-   const addLongText=text=>{
-     const words=text.split(/\s+/);let line='';
+     if(fits(line)){current=line;return;}
+     // Une phrase exceptionnellement longue est coupée uniquement entre les mots.
+     const words=line.split(/\s+/);let part='';
      words.forEach(word=>{
-       const next=line?line+' '+word:word;
-       if(line&&!fits(next)){addBlock(line);line=word;}else line=next;
+       const next=part?part+' '+word:word;
+       if(part&&!fits(next)){current=part;flush();part=word;}else part=next;
      });
-     if(line)addBlock(line);
+     if(part){current=part;}
    };
-   const lines=String(content||'').replace(/\r/g,'').split('\n');
-   lines.forEach(raw=>{
+   String(content||'').replace(/\r/g,'').split('\n').forEach(raw=>{
      const line=raw.trim();if(!line)return;
      if(/^(DINA|ELEA)$/i.test(line)){flush();current=line;return;}
      if(/^(Deuxième|Troisième|Quatrième|Cinquième|Première)\s+partie\b/i.test(line)||/^PARTIE\s+\d+/i.test(line)){flush();current=line;return;}
      if(/^FIN DU CHAPITRE\b/i.test(line)){flush();current=line;return;}
-     addBlock(line);
+     addLine(line);
    });
    flush();probe.remove();return result.length?result:[''];
  }
