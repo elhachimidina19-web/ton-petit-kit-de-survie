@@ -144,6 +144,14 @@ video{width:100%;border-radius:17px;background:#241d20;margin-top:12px}.center{t
 .chapter-row small{display:block;color:#987f89;margin-top:4px}
 .chapter-row:disabled{opacity:.55}
 .reader-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:#987f89}
+.reader-chapter-nav{display:flex;gap:6px;align-items:center}.reader-chapter-nav button{border:0;border-radius:12px;background:#f3e7e9;color:var(--wine);padding:8px;font-size:12px}
+.chapter-row .chapter-heart{font-size:21px;color:#b56d86;min-width:28px;text-align:center}.chapter-row .chapter-meta{display:block;color:#987f89;margin-top:5px;font-size:12px}
+body.reader-mode{overflow:hidden}body.reader-mode .top,body.reader-mode .nav{display:none!important}body.reader-mode .app{min-height:100dvh;padding:0}body.reader-mode main{max-width:none;margin:0;padding:0}
+body.reader-mode #bookReaderScreen{display:flex;position:fixed;inset:0;z-index:40;background:#fbf6f8;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 12px);box-sizing:border-box;overflow:hidden}
+body.reader-mode #bookReaderScreen.active{display:flex}body.reader-mode .reader-top{flex:0 0 auto;min-height:42px}body.reader-mode .reader-book{width:100%;max-width:900px;margin:10px auto 0;flex:1;min-height:0;display:flex;flex-direction:column}
+body.reader-mode .reader-page{height:auto;min-height:0;max-height:none;flex:1;width:100%;padding:clamp(18px,4vw,36px);font-size:clamp(16px,2.1vh,19px);line-height:1.55;overflow:hidden}
+body.reader-mode .reader-controls{flex:0 0 auto;margin:10px 0}body.reader-mode .reader-hint{flex:0 0 auto;margin:3px 0 0}
+
 .reader-book{max-width:620px;margin:12px auto}
 .reader-page{height:64dvh;min-height:360px;max-height:720px;box-sizing:border-box;background:#fbf5e9;color:#352b29;border:1px solid #e8ddcb;border-radius:5px 15px 15px 5px;box-shadow:0 12px 30px #32132318;padding:clamp(14px,3.5vw,24px);font-family:Georgia,'Times New Roman',serif;font-size:14.5px;line-height:1.42;white-space:pre-wrap;overflow:hidden;overflow-wrap:anywhere;transform-origin:left center;transition:transform .22s ease,opacity .22s ease}
 .reader-page.turning{transform:perspective(900px) rotateY(-9deg);opacity:.55}
@@ -377,7 +385,7 @@ video{width:100%;border-radius:17px;background:#241d20;margin-top:12px}.center{t
   <div id="bookDetail"></div>
 </section>
 <section class="screen" id="bookReaderScreen">
-  <div class="reader-top"><button class="book-back" id="readerBack">← Retour au livre</button><span id="readerChapterLabel"></span></div>
+  <div class="reader-top"><button class="book-back" id="readerBack">← Retour au livre</button><span id="readerChapterLabel"></span><div class="reader-chapter-nav"><button id="prevChapter">‹ Chap.</button><button id="nextChapter">Chap. ›</button></div></div>
   <div class="reader-book">
     <div class="reader-page" id="readerPage" aria-live="polite"></div>
     <div class="reader-controls">
@@ -1616,8 +1624,21 @@ petChannel = supabaseClient
  const grid=document.getElementById('booksGrid');
  if(!grid)return;
  const $=id=>document.getElementById(id);
- let books=[],activeBook=null,activeChapter=null,pages=[],pageIndex=0,progressChannel=null;
+ let books=[],activeBook=null,activeChapter=null,pages=[],pageIndex=0,progressChannel=null,chapterList=[],chapterProgress={};
  const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ async function refreshChapterProgress(){
+   chapterProgress={};const {data:{user}}=await supabaseClient.auth.getUser();if(!user)return;
+   const ids=chapterList.map(c=>c.id);if(!ids.length)return;
+   const {data,error}=await supabaseClient.from('book_reading_progress').select('chapter_id,current_page,total_pages').eq('user_id',user.id).in('chapter_id',ids);
+   if(!error)(data||[]).forEach(p=>chapterProgress[p.chapter_id]=p);
+ }
+ function renderChapterRows(){
+   $('chapterRows').innerHTML=chapterList.map(c=>{
+     const p=chapterProgress[c.id],done=!!p&&p.total_pages>0&&p.current_page>=p.total_pages;
+     const count=c.status==='coming_soon'?'À venir':(c.page_count||'—')+' pages';
+     return `<button class="chapter-row" data-chapter="${c.id}" ${c.status==='coming_soon'?'disabled':''}><span><strong>Chapitre ${c.chapter_number} — ${esc(c.title)}</strong><small class="chapter-meta">${count}${p&&!done?' · En cours':''}</small></span><span class="chapter-heart">${done?'♥':'♡'}</span></button>`;
+   }).join('')||'Aucun chapitre disponible.';
+ }
  function cover(title){return `<div class="book-cover"><strong>${esc(title)}</strong><small>TOME I</small></div>`;}
  async function loadBooks(){
    $('booksLoading').textContent='Chargement de la bibliothèque…';
@@ -1632,20 +1653,23 @@ petChannel = supabaseClient
  async function openBook(id){
    activeBook=books.find(b=>b.id===id);if(!activeBook)return;
    navigate('bookDetailScreen');
-   $('bookDetail').innerHTML=`<div class="book-detail"><div class="book-detail-cover">${activeBook.cover_url?`<img src="${esc(activeBook.cover_url)}" alt="Couverture de ${esc(activeBook.title)}" style="width:100%;border-radius:12px">`:cover(activeBook.title)}</div><h1>${esc(activeBook.title)}</h1><p class="sub">${esc(activeBook.author||'')}</p><p>${esc(activeBook.description||'')}</p></div><div class="chapter-list"><h2>Chapitres</h2><div id="chapterRows" class="notice">Chargement des chapitres…</div></div>`;
-   const {data,error}=await supabaseClient.from('book_chapters').select('id,chapter_number,title,status').eq('book_id',id).order('chapter_number');
+   $('bookDetail').innerHTML=`<div class="book-detail"><div class="book-detail-cover">${activeBook.cover_url?`<img src="${esc(activeBook.cover_url)}" alt="Couverture de ${esc(activeBook.title)}" style="width:100%;border-radius:12px">`:cover(activeBook.title)}</div><h1>${esc(activeBook.title)}</h1><p class="sub">${esc(activeBook.author||'')}</p><div class="book-summary"><h3>Résumé</h3><p>${esc(activeBook.description||'Résumé à venir.')}</p></div></div><div class="chapter-list"><h2>Chapitres</h2><div id="chapterRows" class="notice">Chargement des chapitres…</div></div>`;
+   const {data,error}=await supabaseClient.from('book_chapters').select('id,chapter_number,title,status,content').eq('book_id',id).order('chapter_number');
    if(error){$('chapterRows').textContent='Impossible de charger les chapitres : '+error.message;return;}
-   $('chapterRows').innerHTML=(data||[]).map(c=>`<button class="chapter-row" data-chapter="${c.id}" ${c.status==='coming_soon'?'disabled':''}><span><strong>Chapitre ${c.chapter_number} — ${esc(c.title)}</strong><small>${c.status==='coming_soon'?'À venir':'Disponible'}</small></span><span>${c.status==='coming_soon'?'🔒':'♡'}</span></button>`).join('')||'Aucun chapitre disponible.';
+   chapterList=(data||[]).map(c=>({...c,page_count:c.status==='coming_soon'?null:paginate(c.content||'').length}));
+   await refreshChapterProgress();renderChapterRows();
  }
  function paginate(content){
    // Measure the real rendered page so no text is hidden between turns.
    const page=$('readerPage');
+   // Use the same full-screen dimensions for page counts in the chapter list.
+
    const probe=page.cloneNode(false);
    probe.removeAttribute('id');
    probe.style.position='fixed';probe.style.left='-10000px';probe.style.top='0';
    probe.style.visibility='hidden';probe.style.transition='none';probe.style.transform='none';
-   probe.style.width=page.getBoundingClientRect().width+'px';
-   probe.style.height=page.getBoundingClientRect().height+'px';
+   probe.style.width=Math.max(280,window.innerWidth-28)+'px';
+   probe.style.height=Math.max(320,window.innerHeight-180)+'px';
    probe.style.maxHeight='none';probe.style.overflow='visible';
    document.body.appendChild(probe);
    const result=[];let current='';
@@ -1669,10 +1693,13 @@ petChannel = supabaseClient
  async function openChapter(id){
    const {data,error}=await supabaseClient.from('book_chapters').select('id,chapter_number,title,content').eq('id',id).single();
    if(error){alert('Impossible d’ouvrir ce chapitre : '+error.message);return;}
-   activeChapter=data;pageIndex=0;navigate('bookReaderScreen');pages=paginate(data.content);
+   activeChapter=data;document.body.classList.add('reader-mode');navigate('bookReaderScreen');
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+   pages=paginate(data.content);pageIndex=0;
    const {data:{user}}=await supabaseClient.auth.getUser();
    if(user){const {data:prog}=await supabaseClient.from('book_reading_progress').select('current_page').eq('user_id',user.id).eq('chapter_id',id).maybeSingle();if(prog?.current_page)pageIndex=Math.min(Math.max(0,prog.current_page-1),pages.length-1);}
    $('readerChapterLabel').textContent='Chapitre '+data.chapter_number+' · '+data.title;
+   const chapterIndex=chapterList.findIndex(c=>c.id===id);$('prevChapter').disabled=chapterIndex<=0;$('nextChapter').disabled=chapterIndex<0||chapterIndex>=chapterList.length-1;
    renderPage();
  }
  async function saveProgress(){
@@ -1688,7 +1715,9 @@ petChannel = supabaseClient
  grid.addEventListener('click',e=>{const b=e.target.closest('[data-book]');if(b)openBook(b.dataset.book);});
  $('bookDetail').addEventListener('click',e=>{const b=e.target.closest('[data-chapter]');if(b&&!b.disabled)openChapter(b.dataset.chapter);});
  $('prevPage').addEventListener('click',()=>move(-1));$('nextPage').addEventListener('click',()=>move(1));
- $('readerBack').addEventListener('click',()=>navigate('bookDetailScreen'));
+ $('readerBack').addEventListener('click',async()=>{if(pageIndex===pages.length-1)await saveProgress();document.body.classList.remove('reader-mode');navigate('bookDetailScreen');await refreshChapterProgress();renderChapterRows();});
+ $('prevChapter').addEventListener('click',()=>{const i=chapterList.findIndex(c=>c.id===activeChapter?.id);if(i>0)openChapter(chapterList[i-1].id);});
+ $('nextChapter').addEventListener('click',()=>{const i=chapterList.findIndex(c=>c.id===activeChapter?.id);if(i>=0&&i<chapterList.length-1&&chapterList[i+1].status!=='coming_soon')openChapter(chapterList[i+1].id);});
  let touchX=0;const page=$('readerPage');
  page.addEventListener('touchstart',e=>{touchX=e.changedTouches[0].clientX;},{passive:true});
  page.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-touchX;if(Math.abs(dx)>45)move(dx<0?1:-1);},{passive:true});
