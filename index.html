@@ -125,6 +125,18 @@ video{width:100%;border-radius:17px;background:#241d20;margin-top:12px}.center{t
 
 
 
+/* Progression de lecture partagée et résumé repliable */
+.book-summary{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:16px;text-align:left}
+.summary-toggle{border:0;background:#f8edf2;color:var(--wine);border-radius:12px;padding:9px 12px;font-weight:650;margin-top:8px}
+.book-summary.collapsed .summary-copy{display:none}
+.reading-progress-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0;text-align:left}
+.reading-progress-row{margin:13px 0}
+.reading-progress-head{display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:7px;color:var(--ink)}
+.reading-progress-track{height:9px;border-radius:20px;background:#f1e5ea;overflow:hidden}
+.reading-progress-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#d9a1b5,#873e59);transition:width .3s}
+.reading-progress-fill.partner{background:linear-gradient(90deg,#c7b8e5,#8b75b5)}
+.reading-progress-note{font-size:11px;color:var(--muted);margin-top:8px}
+
 /* Bibliothèque et lecteur */
 .books-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0}
 .book-tile{border:0;background:transparent;text-align:left;color:var(--ink);padding:0;cursor:pointer}
@@ -1624,17 +1636,36 @@ petChannel = supabaseClient
  const grid=document.getElementById('booksGrid');
  if(!grid)return;
  const $=id=>document.getElementById(id);
- let books=[],activeBook=null,activeChapter=null,pages=[],pageIndex=0,progressChannel=null,chapterList=[],chapterProgress={};
+ let books=[],activeBook=null,activeChapter=null,pages=[],pageIndex=0,progressChannel=null,chapterList=[],chapterProgress={},currentUser=null;
+ const accountLabels={'e8148849-0694-43a3-9d59-eb23c3204202':'Toi','e66be10a-fd34-44da-b7b9-69ef67b94482':'Elea'};
  const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  async function refreshChapterProgress(){
-   chapterProgress={};const {data:{user}}=await supabaseClient.auth.getUser();if(!user)return;
+   chapterProgress={};const {data:{user}}=await supabaseClient.auth.getUser();if(!user)return;currentUser=user;
    const ids=chapterList.map(c=>c.id);if(!ids.length)return;
-   const {data,error}=await supabaseClient.from('book_reading_progress').select('chapter_id,current_page,total_pages').eq('user_id',user.id).in('chapter_id',ids);
-   if(!error)(data||[]).forEach(p=>chapterProgress[p.chapter_id]=p);
+   const {data,error}=await supabaseClient.from('book_reading_progress').select('user_id,chapter_id,current_page,total_pages').in('chapter_id',ids);
+   if(!error)(data||[]).forEach(p=>{chapterProgress[p.user_id] ||= {};chapterProgress[p.user_id][p.chapter_id]=p;});
+ }
+ function readingPercent(userId){
+   const entries=chapterList.filter(c=>c.status!=='coming_soon');
+   if(!entries.length)return 0;
+   let completed=0;
+   entries.forEach(c=>{const p=chapterProgress[userId]?.[c.id];if(p&&p.total_pages>0)completed+=Math.min(1,p.current_page/p.total_pages);});
+   return Math.round(completed/36*100);
+ }
+ function renderSharedProgress(){
+   const users=['e8148849-0694-43a3-9d59-eb23c3204202','e66be10a-fd34-44da-b7b9-69ef67b94482'];
+   $('sharedReadingProgress').innerHTML=users.map((id,i)=>{
+     const pct=readingPercent(id),label=accountLabels[id];
+     return '<div class="reading-progress-row"><div class="reading-progress-head"><strong>'+label+'</strong><span>'+pct+' %</span></div><div class="reading-progress-track"><div class="reading-progress-fill '+(i?'partner':'')+'" style="width:'+pct+'%"></div></div></div>';
+   }).join('')+'<p class="reading-progress-note">Progression calculée sur les 36 chapitres du tome. Elle se met à jour à chaque changement de page.</p>';
+ }
+ function toggleSummary(){
+   const summary=$('bookSummary'),collapsed=summary.classList.toggle('collapsed');
+   $('summaryToggle').textContent=collapsed?'Afficher le résumé':'Masquer le résumé';
  }
  function renderChapterRows(){
    $('chapterRows').innerHTML=chapterList.map(c=>{
-     const p=chapterProgress[c.id],done=!!p&&p.total_pages>0&&p.current_page>=p.total_pages;
+     const p=chapterProgress[currentUser?.id]?.[c.id],done=!!p&&p.total_pages>0&&p.current_page>=p.total_pages;
      const count=c.status==='coming_soon'?'À venir':(c.page_count||'—')+' pages';
      return `<button class="chapter-row" data-chapter="${c.id}" ${c.status==='coming_soon'?'disabled':''}><span><strong>Chapitre ${c.chapter_number} — ${esc(c.title)}</strong><small class="chapter-meta">${count}${p&&!done?' · En cours':''}</small></span><span class="chapter-heart">${done?'♥':'♡'}</span></button>`;
    }).join('')||'Aucun chapitre disponible.';
@@ -1653,11 +1684,11 @@ petChannel = supabaseClient
  async function openBook(id){
    activeBook=books.find(b=>b.id===id);if(!activeBook)return;
    navigate('bookDetailScreen');
-   $('bookDetail').innerHTML=`<div class="book-detail"><div class="book-detail-cover">${activeBook.cover_url?`<img src="${esc(activeBook.cover_url)}" alt="Couverture de ${esc(activeBook.title)}" style="width:100%;border-radius:12px">`:cover(activeBook.title)}</div><h1>${esc(activeBook.title)}</h1><p class="sub">${esc(activeBook.author||'')}</p><div class="book-summary"><h3>Résumé</h3><p>${esc(activeBook.description||'Résumé à venir.')}</p></div></div><div class="chapter-list"><h2>Chapitres</h2><div id="chapterRows" class="notice">Chargement des chapitres…</div></div>`;
+   $('bookDetail').innerHTML=`<div class="book-detail"><div class="book-detail-cover">${activeBook.cover_url?`<img src="${esc(activeBook.cover_url)}" alt="Couverture de ${esc(activeBook.title)}" style="width:100%;border-radius:12px">`:cover(activeBook.title)}</div><h1>${esc(activeBook.title)}</h1><p class="sub">${esc(activeBook.author||'')}</p><div class="book-summary" id="bookSummary"><h3>Résumé</h3><p class="summary-copy">${esc(activeBook.description||'Résumé à venir.')}</p><button class="summary-toggle" id="summaryToggle" type="button">Masquer le résumé</button></div><div class="reading-progress-card"><h3>Votre lecture ♡</h3><div id="sharedReadingProgress"><p class="sub">Chargement de la progression…</p></div></div></div><div class="chapter-list"><h2>Chapitres</h2><div id="chapterRows" class="notice">Chargement des chapitres…</div></div>`;
    const {data,error}=await supabaseClient.from('book_chapters').select('id,chapter_number,title,status,content').eq('book_id',id).order('chapter_number');
    if(error){$('chapterRows').textContent='Impossible de charger les chapitres : '+error.message;return;}
    chapterList=(data||[]).map(c=>({...c,page_count:c.status==='coming_soon'?null:paginate(c.content||'').length}));
-   await refreshChapterProgress();renderChapterRows();
+   await refreshChapterProgress();renderSharedProgress();renderChapterRows();
  }
  function paginate(content){
    const page=$('readerPage');
@@ -1717,7 +1748,7 @@ petChannel = supabaseClient
  }
  function move(delta){const next=pageIndex+delta;if(next<0||next>=pages.length)return;pageIndex=next;renderPage();}
  grid.addEventListener('click',e=>{const b=e.target.closest('[data-book]');if(b)openBook(b.dataset.book);});
- $('bookDetail').addEventListener('click',e=>{const b=e.target.closest('[data-chapter]');if(b&&!b.disabled)openChapter(b.dataset.chapter);});
+ $('bookDetail').addEventListener('click',e=>{if(e.target.closest('#summaryToggle')){toggleSummary();return;}const b=e.target.closest('[data-chapter]');if(b&&!b.disabled)openChapter(b.dataset.chapter);});
  $('prevPage').addEventListener('click',()=>move(-1));$('nextPage').addEventListener('click',()=>move(1));
  $('readerBack').addEventListener('click',async()=>{if(pageIndex===pages.length-1)await saveProgress();document.body.classList.remove('reader-mode');navigate('bookDetailScreen');await refreshChapterProgress();renderChapterRows();});
  $('prevChapter').addEventListener('click',()=>{const i=chapterList.findIndex(c=>c.id===activeChapter?.id);if(i>0)openChapter(chapterList[i-1].id);});
