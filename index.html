@@ -200,6 +200,23 @@ body.reader-mode .reader-controls{flex:0 0 auto;margin:10px 0}body.reader-mode .
 .reader-controls button:disabled{opacity:.3}
 .reader-hint{text-align:center;font-size:11px;color:#987f89}
 @media(min-width:600px){.books-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Navigation fixe, équilibrée et cohérente sur tous les écrans */
+.screen{display:none!important;min-height:0}
+.screen.active{display:block!important}
+#homeScreen{padding-top:0}
+#homeScreen .home-hero{margin-top:0}
+.nav{display:grid!important;grid-template-columns:1fr 72px 1fr!important;justify-items:center;align-items:center;gap:0;min-height:82px;padding:8px 18px calc(10px + env(safe-area-inset-bottom))}
+.nav-side{width:58px;height:58px;justify-self:center;gap:2px}
+.nav-side span{display:flex;align-items:center;justify-content:center;width:30px;height:30px;font-size:23px;line-height:1}
+.nav-side .home-mark svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.nav-side small{font-size:9px;white-space:nowrap}
+.nav-bubble{grid-column:2;grid-row:1;justify-self:center}
+.nav-menu{grid-template-columns:repeat(3,minmax(0,1fr));bottom:calc(88px + env(safe-area-inset-bottom))}
+.nav-menu button{min-height:72px;font-size:10px}
+.nav-menu button b{font-size:23px}
+@media(min-width:650px){.nav{max-width:none;left:0;right:0;bottom:0;border:0;border-radius:0;box-shadow:none;padding:8px 18px calc(10px + env(safe-area-inset-bottom))}.nav-menu{bottom:calc(88px + env(safe-area-inset-bottom))}}
+
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
@@ -324,8 +341,8 @@ body.reader-mode .reader-controls{flex:0 0 auto;margin:10px 0}body.reader-mode .
 
 </section>
 
-<section class="screen active" id="homeScreen">
-</div><div class="hero home-hero"><div class="hero-sparkles" aria-hidden="true">✧　♡　✧</div><div class="eyebrow">A LITTLE WORLD FOR TWO</div><h1>Bienvenue dans notre univers</h1><div class="hero-ornament" aria-hidden="true">─── ♡ ───</div></div>
+<section class="screen" id="homeScreen">
+<div class="hero home-hero"><div class="hero-sparkles" aria-hidden="true">✧　♡　✧</div><div class="eyebrow">A LITTLE WORLD FOR TWO</div><h1>Bienvenue dans notre univers</h1><div class="hero-ornament" aria-hidden="true">─── ♡ ───</div></div>
 <div class="love-card">
   <div class="love-kicker">♡ DEPUIS LE DÉBUT DE NOUS ♡</div>
   <h2 style="margin:10px 0;color:#71364e;">Notre histoire</h2>
@@ -454,22 +471,20 @@ body.reader-mode .reader-controls{flex:0 0 auto;margin:10px 0}body.reader-mode .
 </main>
 
 <nav class="nav" id="mainNav">
-  <button class="nav-side home-shortcut" id="homeShortcut" type="button" aria-label="Accueil"><span>⌂</span><small>Accueil</small></button>
+  <button class="nav-side home-shortcut" id="homeShortcut" type="button" aria-label="Accueil"><span class="home-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.8 12 3l9 7.8v9.1a1.1 1.1 0 0 1-1.1 1.1H4.1A1.1 1.1 0 0 1 3 19.9z"/><path d="M9 21v-6h6v6"/></svg></span><small>Accueil</small></button>
   <div class="nav-menu hidden" id="navMenu" aria-label="Toutes les catégories">
-    <button data-screen="homeScreen"><b>⌂</b>Accueil</button>
-    <button data-screen="videoScreen"><b>▷</b>Vidéo</button>
-    <button data-screen="messagesScreen"><b>♡</b>Messages</button>
-    <button data-screen="memoriesScreen"><b>▧</b>Souvenirs</button>
+    <button data-screen="homeScreen"><b>🏡</b>Accueil</button>
+    <button data-screen="videoScreen"><b>🎬</b>Vidéo</button>
+    <button data-screen="messagesScreen"><b>💌</b>Messages</button>
+    <button data-screen="memoriesScreen"><b>📷</b>Souvenirs</button>
     <button data-screen="petScreen"><b>🐾</b>Notre monde</button>
-    <button data-screen="travelScreen"><b>✈</b>Voyages</button>
-    <button data-screen="booksScreen"><b>▤</b>Livres</button>
-    <button data-screen="calendarScreen"><b>♡</b>Calendrier</button>
+    <button data-screen="travelScreen"><b>✈️</b>Voyages</button>
+    <button data-screen="booksScreen"><b>📚</b>Livres</button>
+    <button data-screen="calendarScreen"><b>🗓️</b>Calendrier</button>
+    <button data-screen="letterScreen"><b>💌</b>Notre lettre</button>
   </div>
-  <button class="nav-bubble" id="navToggle" type="button" aria-expanded="false" aria-controls="navMenu" aria-label="Ouvrir les catégories">
-    <span class="nav-bubble-icon">✦</span>
-    <span class="nav-bubble-label">Menu</span>
-  </button>
-  <button class="nav-side settings-shortcut" id="settingsShortcut" type="button" aria-label="Paramètres"><span>⚙</span><small>Réglages</small></button>
+  <button class="nav-bubble" id="navToggle" type="button" aria-expanded="false" aria-controls="navMenu" aria-label="Ouvrir les catégories"><span class="nav-bubble-icon">✦</span><span class="nav-bubble-label">Menu</span></button>
+  <button class="nav-side settings-shortcut" id="settingsShortcut" type="button" aria-label="Paramètres"><span class="settings-mark">⚙</span><small>Paramètres</small></button>
 </nav>
 
 </div>
