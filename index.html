@@ -1641,7 +1641,7 @@ petChannel = supabaseClient
    // Each new point of view starts at the top of a fresh page.
    const lines=String(content||'').split(/\r?\n/);
    const result=[];let current='';
-   const limit=1100;
+   const limit=1550;
    const flush=()=>{if(current.trim())result.push(current.trim());current='';};
    const add=(piece)=>{
      const candidate=current?current+'\n'+piece:piece;
