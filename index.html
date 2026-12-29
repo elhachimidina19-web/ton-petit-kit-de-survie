@@ -1660,31 +1660,30 @@ petChannel = supabaseClient
    await refreshChapterProgress();renderChapterRows();
  }
  function paginate(content){
-   // Measure the real rendered page so no text is hidden between turns.
+   // Split on real line breaks and measure against the full-screen reading page.
    const page=$('readerPage');
-   // Use the same full-screen dimensions for page counts in the chapter list.
-
    const probe=page.cloneNode(false);
    probe.removeAttribute('id');
    probe.style.position='fixed';probe.style.left='-10000px';probe.style.top='0';
    probe.style.visibility='hidden';probe.style.transition='none';probe.style.transform='none';
    probe.style.width=Math.max(280,window.innerWidth-28)+'px';
    probe.style.height=Math.max(320,window.innerHeight-180)+'px';
-   probe.style.maxHeight='none';probe.style.overflow='visible';
+   probe.style.minHeight='0';probe.style.maxHeight='none';probe.style.overflow='visible';
+   probe.style.fontSize='clamp(16px,2.1vh,19px)';probe.style.lineHeight='1.55';
+   probe.style.padding='clamp(18px,4vw,36px)';
    document.body.appendChild(probe);
    const result=[];let current='';
    const fits=value=>{probe.textContent=value;return probe.scrollHeight<=probe.clientHeight+1;};
    const flush=()=>{if(current.trim())result.push(current.trim());current='';};
    const add=piece=>{
-     const candidate=current?current+'\\n'+piece:piece;
+     const candidate=current?current+'\n'+piece:piece;
      if(current&&!fits(candidate)){flush();current=piece;}
      else current=candidate;
-     // Keep even unusually long single sentences intact; scroll safety remains as fallback.
    };
-   String(content||'').split(/\\r?\\n/).forEach(line=>{
+   String(content||'').split(/\r?\n/).forEach(line=>{
      const clean=line.trim();if(!clean)return;
      if(/^(DINA|ELEA)$/i.test(clean)){flush();current=clean;return;}
-     const sentences=clean.match(/[^.!?]+[.!?]+(?:[”’"')\\]]*)|[^.!?]+$/g)||[clean];
+     const sentences=clean.match(/[^.!?]+[.!?]+(?:[”’"')\]]*)|[^.!?]+$/g)||[clean];
      sentences.forEach(sentence=>add(sentence.trim()));
    });
    flush();probe.remove();
