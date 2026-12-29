@@ -1638,10 +1638,10 @@ petChannel = supabaseClient
    $('chapterRows').innerHTML=(data||[]).map(c=>`<button class="chapter-row" data-chapter="${c.id}" ${c.status==='coming_soon'?'disabled':''}><span><strong>Chapitre ${c.chapter_number} — ${esc(c.title)}</strong><small>${c.status==='coming_soon'?'À venir':'Disponible'}</small></span><span>${c.status==='coming_soon'?'🔒':'♡'}</span></button>`).join('')||'Aucun chapitre disponible.';
  }
  function paginate(content){
-   // Each new point of view starts at the top of a fresh page.
+   // Fill pages by sentence, while keeping each new POV on a fresh page.
    const lines=String(content||'').split(/\r?\n/);
    const result=[];let current='';
-   const limit=1550;
+   const limit=1050;
    const flush=()=>{if(current.trim())result.push(current.trim());current='';};
    const add=(piece)=>{
      const candidate=current?current+'\n'+piece:piece;
@@ -1656,8 +1656,7 @@ petChannel = supabaseClient
        current=clean;
        return;
      }
-     if(clean.length<=limit){add(clean);return;}
-     const sentences=clean.match(/[^.!?]+(?:[.!?]+[”’"')\]]*)?(?:\s+|$)/g)||[clean];
+     const sentences=clean.match(/[^.!?]+[.!?]+(?:[”’"')\]]*)|[^.!?]+$/g)||[clean];
      sentences.forEach(sentence=>add(sentence.trim()));
    });
    flush();
