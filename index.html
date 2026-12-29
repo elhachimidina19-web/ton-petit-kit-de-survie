@@ -145,7 +145,7 @@ video{width:100%;border-radius:17px;background:#241d20;margin-top:12px}.center{t
 .chapter-row:disabled{opacity:.55}
 .reader-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:#987f89}
 .reader-book{max-width:620px;margin:12px auto}
-.reader-page{height:60dvh;min-height:340px;max-height:680px;box-sizing:border-box;background:#fbf5e9;color:#352b29;border:1px solid #e8ddcb;border-radius:5px 15px 15px 5px;box-shadow:0 12px 30px #32132318;padding:clamp(16px,4vw,30px);font-family:Georgia,'Times New Roman',serif;font-size:14.5px;line-height:1.5;white-space:pre-wrap;overflow:hidden;overflow-wrap:anywhere;transform-origin:left center;transition:transform .22s ease,opacity .22s ease}
+.reader-page{height:64dvh;min-height:360px;max-height:720px;box-sizing:border-box;background:#fbf5e9;color:#352b29;border:1px solid #e8ddcb;border-radius:5px 15px 15px 5px;box-shadow:0 12px 30px #32132318;padding:clamp(14px,3.5vw,24px);font-family:Georgia,'Times New Roman',serif;font-size:14.5px;line-height:1.42;white-space:pre-wrap;overflow:hidden;overflow-wrap:anywhere;transform-origin:left center;transition:transform .22s ease,opacity .22s ease}
 .reader-page.turning{transform:perspective(900px) rotateY(-9deg);opacity:.55}
 .reader-page .chapter-heading{font-size:23px;text-align:center;letter-spacing:1px;margin:0 0 25px}
 .reader-page .chapter-epigraph{text-align:center;font-style:italic;color:#76645b;margin:22px 0}
@@ -1638,10 +1638,10 @@ petChannel = supabaseClient
    $('chapterRows').innerHTML=(data||[]).map(c=>`<button class="chapter-row" data-chapter="${c.id}" ${c.status==='coming_soon'?'disabled':''}><span><strong>Chapitre ${c.chapter_number} — ${esc(c.title)}</strong><small>${c.status==='coming_soon'?'À venir':'Disponible'}</small></span><span>${c.status==='coming_soon'?'🔒':'♡'}</span></button>`).join('')||'Aucun chapitre disponible.';
  }
  function paginate(content){
-   // Keep original line breaks and never split a sentence between pages.
+   // Each new point of view starts at the top of a fresh page.
    const lines=String(content||'').split(/\r?\n/);
    const result=[];let current='';
-   const limit=420;
+   const limit=680;
    const flush=()=>{if(current.trim())result.push(current.trim());current='';};
    const add=(piece)=>{
      const candidate=current?current+'\n'+piece:piece;
@@ -1649,9 +1649,15 @@ petChannel = supabaseClient
      else current=candidate;
    };
    lines.forEach(line=>{
-     if(!line.trim())return;
-     if(line.length<=limit){add(line);return;}
-     const sentences=line.match(/[^.!?]+(?:[.!?]+[”’"')\]]*)?(?:\s+|$)/g)||[line];
+     const clean=line.trim();
+     if(!clean)return;
+     if(/^(DINA|ELEA)$/i.test(clean)){
+       flush();
+       current=clean;
+       return;
+     }
+     if(clean.length<=limit){add(clean);return;}
+     const sentences=clean.match(/[^.!?]+(?:[.!?]+[”’"')\]]*)?(?:\s+|$)/g)||[clean];
      sentences.forEach(sentence=>add(sentence.trim()));
    });
    flush();
