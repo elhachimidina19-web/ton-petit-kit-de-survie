@@ -1699,7 +1699,7 @@ petChannel = supabaseClient
    const {data:{user}}=await supabaseClient.auth.getUser();
    if(user){const {data:prog}=await supabaseClient.from('book_reading_progress').select('current_page').eq('user_id',user.id).eq('chapter_id',id).maybeSingle();if(prog?.current_page)pageIndex=Math.min(Math.max(0,prog.current_page-1),pages.length-1);}
    $('readerChapterLabel').textContent='Chapitre '+data.chapter_number+' · '+data.title;
-   const chapterIndex=chapterList.findIndex(c=>c.id===id);$('prevChapter').disabled=chapterIndex<=0;$('nextChapter').disabled=chapterIndex<0||chapterIndex>=chapterList.length-1;
+   const chapterIndex=chapterList.findIndex(c=>c.id===id);$('prevChapter').disabled=chapterIndex<=0||chapterList[chapterIndex-1]?.status==='coming_soon';$('nextChapter').disabled=chapterIndex<0||chapterIndex>=chapterList.length-1||chapterList[chapterIndex+1]?.status==='coming_soon';
    renderPage();
  }
  async function saveProgress(){
