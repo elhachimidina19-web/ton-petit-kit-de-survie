@@ -1832,34 +1832,53 @@ petChannel = supabaseClient
  function paginate(content){
    const page=$('readerPage');
    const rect=page.getBoundingClientRect();
+   const style=getComputedStyle(page);
    const probe=page.cloneNode(false);
    probe.removeAttribute('id');
-   probe.style.position='fixed';probe.style.left='-10000px';probe.style.top='0';
-   probe.style.visibility='hidden';probe.style.transition='none';probe.style.transform='none';
-   probe.style.display='block';probe.style.flex='none';
-   probe.style.width=Math.max(280,rect.width||window.innerWidth-28)+'px';
-   probe.style.height=Math.max(240,rect.height||window.innerHeight-300)+'px';
-   probe.style.minHeight='0';probe.style.maxHeight='none';probe.style.overflow='visible';
-   probe.style.fontSize=getComputedStyle(page).fontSize;
-   probe.style.lineHeight=getComputedStyle(page).lineHeight;
-   probe.style.padding=getComputedStyle(page).padding;
-   probe.style.boxSizing='border-box';
+   probe.style.cssText=[
+     'position:fixed','left:-10000px','top:0','visibility:hidden',
+     'display:block','flex:none','transform:none','transition:none',
+     'width:'+Math.max(280,rect.width||window.innerWidth-28)+'px',
+     'height:'+Math.max(240,rect.height||window.innerHeight-300)+'px',
+     'min-height:0','max-height:none','overflow:visible',
+     'font-family:'+style.fontFamily,'font-size:'+style.fontSize,
+     'font-weight:'+style.fontWeight,'line-height:'+style.lineHeight,
+     'letter-spacing:'+style.letterSpacing,'padding:'+style.padding,
+     'border:'+style.border,'box-sizing:border-box','white-space:pre-wrap',
+     'overflow-wrap:anywhere'
+   ].join(';');
    document.body.appendChild(probe);
    const result=[];let current='';
-   const fits=value=>{probe.textContent=value;return probe.scrollHeight<=probe.clientHeight+1;};
+   const fits=value=>{probe.textContent=value;return probe.scrollHeight<=probe.clientHeight+2;};
    const flush=()=>{if(current.trim())result.push(current.trim());current='';};
-   const add=piece=>{
-     if(!piece)return;
-     const candidate=current?current+'\n'+piece:piece;
-     if(current&&!fits(candidate)){flush();current=piece;}
-     else current=candidate;
+   const addParagraph=paragraph=>{
+     const words=paragraph.trim().split(/\s+/).filter(Boolean);
+     if(!words.length)return;
+     let line='';
+     for(const word of words){
+       const candidate=line?line+' '+word:word;
+       const pageCandidate=current?(current+'\n'+candidate):candidate;
+       if(fits(pageCandidate)){line=candidate;continue;}
+       if(line){
+         if(current)current+='\n'+line;else current=line;
+         line='';
+       }
+       if(!fits(current?current+'\n'+word:word)){
+         flush();
+       }
+       line=word;
+     }
+     if(line){
+       const candidate=current?current+'\n'+line:line;
+       if(!fits(candidate)){flush();current=line;}else current=candidate;
+     }
    };
-   String(content||'').split(/\r?\n/).forEach(line=>{
-     if(!line.trim())return;
-     const clean=line.trim();
+   const paragraphs=String(content||'').replace(/\r/g,'').split(/\n\s*\n/);
+   paragraphs.forEach(paragraph=>{
+     const clean=paragraph.trim();
+     if(!clean)return;
      if(/^(DINA|ELEA)$/i.test(clean)){flush();current=clean;return;}
-     const chunks=clean.match(/[^.!?]+[.!?]+(?:[”’"')\]]*)|[^.!?]+$/g)||[clean];
-     chunks.forEach(chunk=>add(chunk.trim()));
+     addParagraph(clean);
    });
    flush();probe.remove();
    return result.length?result:[''];
