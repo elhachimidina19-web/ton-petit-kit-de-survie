@@ -831,6 +831,9 @@ async function addCoupleEvent() {
   eventTitleInput.value = '';
   eventDescriptionInput.value = '';
   eventTimeInput.value = '';
+  const {data:{user:actor}} = await supabaseClient.auth.getUser();
+  const partner = actor?.id === 'e8148849-0694-43a3-9d59-eb23c3204202' ? 'e66be10a-fd34-44da-b7b9-69ef67b94482' : 'e8148849-0694-43a3-9d59-eb23c3204202';
+  if (actor) await window.sendTwoSoulsPush?.(partner,'events','🎂 Un nouveau moment à deux',title+' · '+date);
   showCalendarMessage('Votre moment a été ajouté ♡');
 
   await loadCoupleEvents();
@@ -1590,6 +1593,8 @@ petChannel = supabaseClient
       payload.created_by=user?.id||null;
       const {error}=await supabaseClient.from('couple_trips').insert(payload);
       if(error)throw error;
+      const partner=user.id==='e8148849-0694-43a3-9d59-eb23c3204202'?'e66be10a-fd34-44da-b7b9-69ef67b94482':'e8148849-0694-43a3-9d59-eb23c3204202';
+      await window.sendTwoSoulsPush?.(partner,'trips','✈️ Un nouveau voyage à deux',payload.title+' · '+place+', '+country);
       form.reset();$('tripStatus').value='wishlist';$('tripPriority').value='3';
       say('Destination ajoutée à votre carnet ♡');await loadTrips();
     }catch(err){console.error(err);say(err.message||'Impossible d’ajouter ce voyage.');}
@@ -1742,8 +1747,14 @@ petChannel = supabaseClient
  }
  async function saveProgress(){
    const {data:{user}}=await supabaseClient.auth.getUser();if(!user||!activeChapter)return;
-   const {error}=await supabaseClient.from('book_reading_progress').upsert({user_id:user.id,chapter_id:activeChapter.id,current_page:pageIndex+1,total_pages:pages.length,updated_at:new Date().toISOString()},{onConflict:'user_id,chapter_id'});
-   if(error)console.warn('Progression non enregistrée',error.message);
+   const nextPage=pageIndex+1;
+   const {data:previous}=await supabaseClient.from('book_reading_progress').select('current_page,total_pages').eq('user_id',user.id).eq('chapter_id',activeChapter.id).maybeSingle();
+   const {error}=await supabaseClient.from('book_reading_progress').upsert({user_id:user.id,chapter_id:activeChapter.id,current_page:nextPage,total_pages:pages.length,updated_at:new Date().toISOString()},{onConflict:'user_id,chapter_id'});
+   if(error){console.warn('Progression non enregistrée',error.message);return;}
+   if(nextPage>=pages.length&&(!previous||previous.current_page<previous.total_pages)){
+     const partner=user.id==='e8148849-0694-43a3-9d59-eb23c3204202'?'e66be10a-fd34-44da-b7b9-69ef67b94482':'e8148849-0694-43a3-9d59-eb23c3204202';
+     await window.sendTwoSoulsPush?.(partner,'reading','📖 Chapitre terminé !',(user.id==='e8148849-0694-43a3-9d59-eb23c3204202'?'Dina':'Elea')+' a terminé le chapitre '+activeChapter.chapter_number+' — '+activeChapter.title+'.');
+   }
  }
  function renderPage(){
    const el=$('readerPage');el.classList.add('turning');
