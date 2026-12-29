@@ -295,6 +295,18 @@ body{background:radial-gradient(ellipse at 8% 8%,#ffe1eb 0,transparent 30%),radi
 .primary{background:linear-gradient(110deg,#e75f91,#9956ad)!important}
 @media(prefers-reduced-motion:reduce){.top .brand,.top .brand span,.top:before,.top:after{animation:none!important}}
 
+
+/* En-tête Dark Botanical Romance */
+.top{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;min-height:154px!important;height:154px;padding:calc(18px + env(safe-area-inset-top)) 12px 14px!important;margin:0 0 10px;overflow:hidden;border-radius:0 0 25px 25px;background:#1a0911 url('./assets/two-souls-botanical.svg') center 48%/cover no-repeat;box-shadow:0 12px 30px #4b172b35}
+.top:before,.top:after{content:none!important}
+.top .brand{position:relative;z-index:1;display:block;width:100%!important;padding:0 6px 6px;font-family:'Playfair Display',Georgia,serif!important;font-size:clamp(35px,10vw,54px)!important;font-weight:600!important;font-style:italic;line-height:1.08!important;letter-spacing:.015em!important;text-transform:uppercase;background:linear-gradient(180deg,#fff1e9 0%,#f3a5b4 48%,#c96b86 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;text-shadow:0 2px 0 #5c1c31,0 5px 18px #f27b9b66!important;filter:drop-shadow(0 2px 5px #1a0710);animation:botanicalTitle .9s cubic-bezier(.2,.8,.2,1) both}
+.top .brand:after{content:'✦  MADE WITH LOVE  ✦';display:block;margin:10px auto 0;text-align:center;font:600 9px/1 'DM Sans',sans-serif;letter-spacing:.38em;color:#f2c2ca;-webkit-text-fill-color:#f2c2ca;text-shadow:0 2px 8px #000}
+.top .brand span{display:inline-block;margin-left:2px;font-size:.85em!important;background:linear-gradient(145deg,#fff0e8,#f18ca8);-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 6px #f17b9b99);animation:botanicalHeart 2s ease-in-out infinite}
+@keyframes botanicalTitle{from{opacity:0;transform:translateY(-8px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes botanicalHeart{0%,100%{transform:scale(1)}50%{transform:scale(1.16)}}
+@media(min-width:650px){.top{height:185px;min-height:185px!important;max-width:900px;margin:0 auto 14px;border-radius:0 0 30px 30px}}
+@media(prefers-reduced-motion:reduce){.top .brand,.top .brand span{animation:none!important}}
+
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
