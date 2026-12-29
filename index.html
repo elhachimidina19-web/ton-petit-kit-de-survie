@@ -217,6 +217,15 @@ body.reader-mode .reader-controls{flex:0 0 auto;margin:10px 0}body.reader-mode .
 .nav-menu button b{font-size:23px}
 @media(min-width:650px){.nav{max-width:none;left:0;right:0;bottom:0;border:0;border-radius:0;box-shadow:none;padding:8px 18px calc(10px + env(safe-area-inset-bottom))}.nav-menu{bottom:calc(88px + env(safe-area-inset-bottom))}}
 
+
+/* Signature Two Souls : centrée, majuscule et vivante */
+.top{justify-content:center!important;text-align:center;padding-top:calc(22px + env(safe-area-inset-top));padding-bottom:18px}
+.top .brand{width:100%;text-align:center;text-transform:uppercase;letter-spacing:.13em;font-size:clamp(25px,6.5vw,32px);font-weight:600;line-height:1.2;color:#783d57;text-shadow:0 3px 14px #873e591c;animation:brandArrival .75s ease both}
+.top .brand span{display:inline-block;color:#c77d98;letter-spacing:0;text-shadow:0 3px 12px #c77d9855;animation:brandHeart 2.4s ease-in-out infinite;transform-origin:center}
+@keyframes brandArrival{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes brandHeart{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+@media(prefers-reduced-motion:reduce){.top .brand,.top .brand span{animation:none}}
+
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
