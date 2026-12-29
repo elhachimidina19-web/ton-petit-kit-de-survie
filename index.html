@@ -265,6 +265,36 @@ body{background:radial-gradient(ellipse at 8% 8%,#ffe1eb 0,transparent 30%),radi
 .soft{background:linear-gradient(115deg,#ffe0eb,#eee3ff);color:#823e61}
 @media(prefers-reduced-motion:no-preference){.bubble{animation:tileFloat .55s ease both}.bubble:nth-child(2n){animation-delay:.06s}.bubble:nth-child(3n){animation-delay:.12s}@keyframes tileFloat{from{opacity:.7;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}}
 
+
+/* Signature visuelle TWO SOULS — titre vedette */
+.top{position:relative;isolation:isolate;min-height:112px;padding-top:calc(25px + env(safe-area-inset-top))!important;padding-bottom:22px!important;overflow:hidden}
+.top:before{content:'✦';position:absolute;left:12%;top:30%;font-size:19px;color:#f2a0bb;transform:rotate(-12deg);animation:twinkle 2.8s ease-in-out infinite}
+.top:after{content:'✧';position:absolute;right:13%;top:22%;font-size:25px;color:#b9a2ef;animation:twinkle 3.2s ease-in-out .5s infinite}
+.top .brand{position:relative;display:inline-block;width:auto!important;max-width:100%;padding:5px 13px 10px;font-family:'DM Sans',sans-serif!important;font-size:clamp(34px,9vw,47px)!important;font-weight:800!important;line-height:1!important;letter-spacing:.105em!important;text-transform:uppercase;background:linear-gradient(105deg,#e85f91 0%,#a34e9a 48%,#6e65c5 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;text-shadow:0 7px 20px #bd6b9630!important;filter:drop-shadow(0 3px 0 #ffffffa8);animation:titlePop .85s cubic-bezier(.2,.8,.2,1) both}
+.top .brand:after{content:'♡  MADE WITH LOVE  ♡';display:block;margin:9px auto 0;text-align:center;font:700 8px/1 'DM Sans',sans-serif;letter-spacing:.34em;color:#bd7898;-webkit-text-fill-color:#bd7898}
+.top .brand span{display:inline-block;margin-left:1px;font-size:.86em!important;background:linear-gradient(145deg,#ff7caa,#ef5786);-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 5px #e75b8b55);animation:heartBeat 1.8s ease-in-out infinite}
+@keyframes titlePop{0%{opacity:0;transform:translateY(-13px) scale(.92);letter-spacing:.2em}100%{opacity:1;transform:translateY(0) scale(1);letter-spacing:.105em}}
+@keyframes heartBeat{0%,100%{transform:scale(1)}15%{transform:scale(1.18)}30%{transform:scale(1)}45%{transform:scale(1.12)}60%{transform:scale(1)}}
+@keyframes twinkle{0%,100%{opacity:.45;transform:scale(.8) rotate(-12deg)}50%{opacity:1;transform:scale(1.25) rotate(12deg)}}
+/* Accueil : couleurs franches mais douces, cartes pleines de vie */
+.home-hero{background:linear-gradient(125deg,#ffc0d5 0%,#f3c4e7 43%,#cfcaff 100%)!important;border:2px solid #fff!important;box-shadow:0 18px 38px #a84c792b, inset 0 1px 0 #fff!important}
+.home-hero h1{font-size:clamp(31px,8vw,42px)!important;color:#71334f!important;text-shadow:0 2px 0 #fff8}
+.love-card{background:linear-gradient(115deg,#ffcfdf,#f0d2f7 55%,#d4e4ff)!important;border:2px solid #fff!important}
+.bubble{min-height:158px!important;border:2px solid #fff!important;box-shadow:0 11px 25px #75425a1c!important}
+.bubble .emoji{font-size:35px!important}
+.bubble strong{font-size:20px!important}
+.pink{background:linear-gradient(145deg,#ffd0e0,#f6aeca)!important}
+.lilac{background:linear-gradient(145deg,#e7dcff,#cfc0fa)!important}
+.peach{background:linear-gradient(145deg,#ffe0cc,#ffbea6)!important}
+.mint{background:linear-gradient(145deg,#d9f3e5,#b6e4d3)!important}
+.blue{background:linear-gradient(145deg,#dceeff,#b9d8ff)!important}
+.yellow{background:linear-gradient(145deg,#fff0bd,#ffdc82)!important}
+.nav-bubble{background:linear-gradient(145deg,#ff9fbe,#c8a9f4)!important;border:3px solid #fff!important;color:#fff!important;box-shadow:0 9px 24px #a34e7b50!important}
+.nav-side{background:linear-gradient(145deg,#ffe0eb,#e5d9ff)!important}
+.nav-menu button{border:1px solid #fff!important}
+.primary{background:linear-gradient(110deg,#e75f91,#9956ad)!important}
+@media(prefers-reduced-motion:reduce){.top .brand,.top .brand span,.top:before,.top:after{animation:none!important}}
+
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
