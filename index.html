@@ -1660,7 +1660,6 @@ petChannel = supabaseClient
    await refreshChapterProgress();renderChapterRows();
  }
  function paginate(content){
-   // Split on real line breaks and measure against the full-screen reading page.
    const page=$('readerPage');
    const probe=page.cloneNode(false);
    probe.removeAttribute('id');
@@ -1676,15 +1675,19 @@ petChannel = supabaseClient
    const fits=value=>{probe.textContent=value;return probe.scrollHeight<=probe.clientHeight+1;};
    const flush=()=>{if(current.trim())result.push(current.trim());current='';};
    const add=piece=>{
+     if(!piece)return;
      const candidate=current?current+'\n'+piece:piece;
      if(current&&!fits(candidate)){flush();current=piece;}
      else current=candidate;
    };
    String(content||'').split(/\r?\n/).forEach(line=>{
-     const clean=line.trim();if(!clean)return;
+     if(!line.trim())return;
+     const clean=line.trim();
      if(/^(DINA|ELEA)$/i.test(clean)){flush();current=clean;return;}
-     const sentences=clean.match(/[^.!?]+[.!?]+(?:[”’"')\]]*)|[^.!?]+$/g)||[clean];
-     sentences.forEach(sentence=>add(sentence.trim()));
+     // Keep every character: sentence chunks are checked against the source line.
+     let chunks=clean.match(/[^.!?]+[.!?]+(?:[”’"')\]]*|$)|[^.!?]+$/g);
+     if(!chunks||chunks.join('')!==clean)chunks=[clean];
+     chunks.forEach(chunk=>add(chunk.trim()));
    });
    flush();probe.remove();
    return result.length?result:[''];
@@ -1696,7 +1699,7 @@ petChannel = supabaseClient
    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
    pages=paginate(data.content);pageIndex=0;
    const {data:{user}}=await supabaseClient.auth.getUser();
-   if(user){const {data:prog}=await supabaseClient.from('book_reading_progress').select('current_page').eq('user_id',user.id).eq('chapter_id',id).maybeSingle();if(prog?.current_page)pageIndex=Math.min(Math.max(0,prog.current_page-1),pages.length-1);}
+   if(user){const {data:prog}=await supabaseClient.from('book_reading_progress').select('current_page,total_pages').eq('user_id',user.id).eq('chapter_id',id).maybeSingle();if(prog?.current_page&&prog.total_pages===pages.length)pageIndex=Math.min(Math.max(0,prog.current_page-1),pages.length-1);}
    $('readerChapterLabel').textContent='Chapitre '+data.chapter_number+' · '+data.title;
    const chapterIndex=chapterList.findIndex(c=>c.id===id);$('prevChapter').disabled=chapterIndex<=0||chapterList[chapterIndex-1]?.status==='coming_soon';$('nextChapter').disabled=chapterIndex<0||chapterIndex>=chapterList.length-1||chapterList[chapterIndex+1]?.status==='coming_soon';
    renderPage();
