@@ -145,7 +145,7 @@ video{width:100%;border-radius:17px;background:#241d20;margin-top:12px}.center{t
 .chapter-row:disabled{opacity:.55}
 .reader-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:#987f89}
 .reader-book{max-width:620px;margin:12px auto}
-.reader-page{min-height:58vh;background:#fbf5e9;color:#352b29;border:1px solid #e8ddcb;border-radius:5px 15px 15px 5px;box-shadow:0 12px 30px #32132318;padding:clamp(24px,6vw,48px);font-family:Georgia,'Times New Roman',serif;font-size:16px;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere;transform-origin:left center;transition:transform .22s ease,opacity .22s ease}
+.reader-page{height:56dvh;min-height:320px;max-height:620px;box-sizing:border-box;background:#fbf5e9;color:#352b29;border:1px solid #e8ddcb;border-radius:5px 15px 15px 5px;box-shadow:0 12px 30px #32132318;padding:clamp(20px,5vw,40px);font-family:Georgia,'Times New Roman',serif;font-size:15px;line-height:1.65;white-space:pre-wrap;overflow:hidden;overflow-wrap:anywhere;transform-origin:left center;transition:transform .22s ease,opacity .22s ease}
 .reader-page.turning{transform:perspective(900px) rotateY(-9deg);opacity:.55}
 .reader-page .chapter-heading{font-size:23px;text-align:center;letter-spacing:1px;margin:0 0 25px}
 .reader-page .chapter-epigraph{text-align:center;font-style:italic;color:#76645b;margin:22px 0}
@@ -1638,10 +1638,17 @@ petChannel = supabaseClient
    $('chapterRows').innerHTML=(data||[]).map(c=>`<button class="chapter-row" data-chapter="${c.id}" ${c.status==='coming_soon'?'disabled':''}><span><strong>Chapitre ${c.chapter_number} — ${esc(c.title)}</strong><small>${c.status==='coming_soon'?'À venir':'Disponible'}</small></span><span>${c.status==='coming_soon'?'🔒':'♡'}</span></button>`).join('')||'Aucun chapitre disponible.';
  }
  function paginate(content){
-   const chunks=content.split(/\n\s*\n/);const result=[];let current='';
-   const limit=1050;
-   chunks.forEach(part=>{const candidate=current?(current+'\n\n'+part):part;if(candidate.length>limit&&current){result.push(current);current=part;}else current=candidate;});
-   if(current)result.push(current);
+   const paragraphs=content.split(/\n\s*\n/);const result=[];let current='';
+   const limit=430;
+   paragraphs.forEach(part=>{
+     const pieces=part.length<=limit?[part]:(part.match(/[^.!?]+[.!?]+(?:\s|$)|[^.!?]+$/g)||[part]);
+     pieces.forEach(piece=>{
+       const candidate=current?(current+'\n\n'+piece):piece;
+       if(candidate.length>limit&&current){result.push(current.trim());current=piece;}
+       else current=candidate;
+     });
+   });
+   if(current.trim())result.push(current.trim());
    return result.length?result:[''];
  }
  async function openChapter(id){
