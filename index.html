@@ -145,7 +145,7 @@ video{width:100%;border-radius:17px;background:#241d20;margin-top:12px}.center{t
 .chapter-row:disabled{opacity:.55}
 .reader-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:#987f89}
 .reader-book{max-width:620px;margin:12px auto}
-.reader-page{height:64dvh;min-height:360px;max-height:720px;box-sizing:border-box;background:#fbf5e9;color:#352b29;border:1px solid #e8ddcb;border-radius:5px 15px 15px 5px;box-shadow:0 12px 30px #32132318;padding:clamp(14px,3.5vw,24px);font-family:Georgia,'Times New Roman',serif;font-size:14.5px;line-height:1.42;white-space:pre-wrap;overflow-y:auto;overflow-x:hidden;overflow-wrap:anywhere;transform-origin:left center;transition:transform .22s ease,opacity .22s ease}
+.reader-page{height:64dvh;min-height:360px;max-height:720px;box-sizing:border-box;background:#fbf5e9;color:#352b29;border:1px solid #e8ddcb;border-radius:5px 15px 15px 5px;box-shadow:0 12px 30px #32132318;padding:clamp(14px,3.5vw,24px);font-family:Georgia,'Times New Roman',serif;font-size:14.5px;line-height:1.42;white-space:pre-wrap;overflow:hidden;overflow-wrap:anywhere;transform-origin:left center;transition:transform .22s ease,opacity .22s ease}
 .reader-page.turning{transform:perspective(900px) rotateY(-9deg);opacity:.55}
 .reader-page .chapter-heading{font-size:23px;text-align:center;letter-spacing:1px;margin:0 0 25px}
 .reader-page .chapter-epigraph{text-align:center;font-style:italic;color:#76645b;margin:22px 0}
@@ -1638,38 +1638,42 @@ petChannel = supabaseClient
    $('chapterRows').innerHTML=(data||[]).map(c=>`<button class="chapter-row" data-chapter="${c.id}" ${c.status==='coming_soon'?'disabled':''}><span><strong>Chapitre ${c.chapter_number} — ${esc(c.title)}</strong><small>${c.status==='coming_soon'?'À venir':'Disponible'}</small></span><span>${c.status==='coming_soon'?'🔒':'♡'}</span></button>`).join('')||'Aucun chapitre disponible.';
  }
  function paginate(content){
-   // Fill pages by sentence, while keeping each new POV on a fresh page.
-   const lines=String(content||'').split(/\r?\n/);
+   // Measure the real rendered page so no text is hidden between turns.
+   const page=$('readerPage');
+   const probe=page.cloneNode(false);
+   probe.removeAttribute('id');
+   probe.style.position='fixed';probe.style.left='-10000px';probe.style.top='0';
+   probe.style.visibility='hidden';probe.style.transition='none';probe.style.transform='none';
+   probe.style.width=page.getBoundingClientRect().width+'px';
+   probe.style.height=page.getBoundingClientRect().height+'px';
+   probe.style.maxHeight='none';probe.style.overflow='visible';
+   document.body.appendChild(probe);
    const result=[];let current='';
-   const limit=720;
+   const fits=value=>{probe.textContent=value;return probe.scrollHeight<=probe.clientHeight+1;};
    const flush=()=>{if(current.trim())result.push(current.trim());current='';};
-   const add=(piece)=>{
-     const candidate=current?current+'\n'+piece:piece;
-     if(candidate.length>limit&&current){flush();current=piece;}
+   const add=piece=>{
+     const candidate=current?current+'\\n'+piece:piece;
+     if(current&&!fits(candidate)){flush();current=piece;}
      else current=candidate;
+     // Keep even unusually long single sentences intact; scroll safety remains as fallback.
    };
-   lines.forEach(line=>{
-     const clean=line.trim();
-     if(!clean)return;
-     if(/^(DINA|ELEA)$/i.test(clean)){
-       flush();
-       current=clean;
-       return;
-     }
-     const sentences=clean.match(/[^.!?]+[.!?]+(?:[”’"')\]]*)|[^.!?]+$/g)||[clean];
+   String(content||'').split(/\\r?\\n/).forEach(line=>{
+     const clean=line.trim();if(!clean)return;
+     if(/^(DINA|ELEA)$/i.test(clean)){flush();current=clean;return;}
+     const sentences=clean.match(/[^.!?]+[.!?]+(?:[”’"')\\]]*)|[^.!?]+$/g)||[clean];
      sentences.forEach(sentence=>add(sentence.trim()));
    });
-   flush();
+   flush();probe.remove();
    return result.length?result:[''];
  }
  async function openChapter(id){
    const {data,error}=await supabaseClient.from('book_chapters').select('id,chapter_number,title,content').eq('id',id).single();
    if(error){alert('Impossible d’ouvrir ce chapitre : '+error.message);return;}
-   activeChapter=data;pages=paginate(data.content);pageIndex=0;
+   activeChapter=data;pageIndex=0;navigate('bookReaderScreen');pages=paginate(data.content);
    const {data:{user}}=await supabaseClient.auth.getUser();
    if(user){const {data:prog}=await supabaseClient.from('book_reading_progress').select('current_page').eq('user_id',user.id).eq('chapter_id',id).maybeSingle();if(prog?.current_page)pageIndex=Math.min(Math.max(0,prog.current_page-1),pages.length-1);}
    $('readerChapterLabel').textContent='Chapitre '+data.chapter_number+' · '+data.title;
-   navigate('bookReaderScreen');renderPage();
+   renderPage();
  }
  async function saveProgress(){
    const {data:{user}}=await supabaseClient.auth.getUser();if(!user||!activeChapter)return;
