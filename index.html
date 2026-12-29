@@ -226,6 +226,45 @@ body.reader-mode .reader-controls{flex:0 0 auto;margin:10px 0}body.reader-mode .
 @keyframes brandHeart{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
 @media(prefers-reduced-motion:reduce){.top .brand,.top .brand span{animation:none}}
 
+
+/* Nouvelle direction visuelle : romantique, lumineuse et plus vivante */
+:root{--bg:#fff5f7;--wine:#873e59;--line:#f3dce6;--shadow:0 14px 34px #9d52751c}
+body{background:radial-gradient(ellipse at 8% 8%,#ffe1eb 0,transparent 30%),radial-gradient(ellipse at 92% 23%,#e8e2ff 0,transparent 27%),linear-gradient(160deg,#fff8f4,#fff1f6 55%,#f4efff);background-attachment:fixed}
+.top .brand{font-size:clamp(27px,7vw,35px);font-weight:700;letter-spacing:.16em;color:#8b365b;text-shadow:0 4px 18px #d77fa544}
+.top .brand span{color:#f08aa9}
+.home-hero{background:linear-gradient(125deg,#ffc8d9 0%,#f4c9e6 42%,#d9d4ff 100%);border:1px solid #fff;box-shadow:0 18px 38px #a84c792b;padding:34px 20px 29px}
+.home-hero:before{content:'✦';position:absolute;left:19px;top:15px;color:#fff9;font-size:30px}
+.home-hero h1{color:#71334f;text-shadow:0 2px 0 #fff6}
+.home-hero p{color:#70485d}
+.home-hero .hero-sparkles,.home-hero .hero-ornament{color:#9c4d72}
+.love-card{background:linear-gradient(120deg,#ffdae7,#f3d9fa 55%,#dce8ff);border:1px solid #fff;box-shadow:0 13px 28px #a44f7620}
+.love-cell{background:#ffffffc9;border:1px solid #fff;box-shadow:0 5px 16px #a44f7610}
+.bubble{position:relative;overflow:hidden;border:1px solid #fff;min-height:158px;box-shadow:0 10px 24px #75425a16;transition:transform .2s ease,box-shadow .2s ease}
+.bubble:before{content:'';position:absolute;width:100px;height:100px;border-radius:50%;right:-30px;top:-35px;background:#ffffff55}
+.bubble:active{transform:translateY(-3px) scale(.98)}
+.bubble .emoji{font-size:34px;filter:drop-shadow(0 4px 5px #71405a20)}
+.bubble strong{font-size:20px;color:#553747}
+.bubble small{color:#765568}
+.pink{background:linear-gradient(145deg,#ffd8e5,#f8bcd1)}
+.lilac{background:linear-gradient(145deg,#e8ddff,#d6c9fb)}
+.peach{background:linear-gradient(145deg,#ffe4d1,#ffd0b5)}
+.mint{background:linear-gradient(145deg,#d9f3e7,#bfe8dc)}
+.blue{background:linear-gradient(145deg,#dcecff,#c5ddff)}
+.yellow{background:linear-gradient(145deg,#fff0bd,#ffe29a)}
+.card{border:1px solid #fff;background:#ffffffdc;box-shadow:0 12px 30px #8e4a6818}
+.head{margin-top:31px}
+.head .eyebrow{color:#bd6487}
+.nav{background:linear-gradient(100deg,#fff0f5f5,#f4effff5);border-top:1px solid #fff;box-shadow:0 -8px 28px #88456312}
+.nav-side{background:linear-gradient(145deg,#ffe0eb,#eadfff)!important;color:#86405f!important;box-shadow:0 7px 18px #88456320}
+.nav-bubble{background:linear-gradient(145deg,#ffbad1,#e5c9ff)!important;color:#71334f!important;border:2px solid #fff!important;box-shadow:0 8px 22px #a34e7b45}
+.nav-menu{background:linear-gradient(145deg,#fff8fbf7,#f5f0fff7);border:1px solid #fff;box-shadow:0 18px 45px #62334b35}
+.nav-menu button{background:linear-gradient(145deg,#ffeaf1,#f0eaff);color:#75435c}
+.nav-menu button:nth-child(3n+2){background:linear-gradient(145deg,#e7e0ff,#d9e8ff)}
+.nav-menu button:nth-child(3n){background:linear-gradient(145deg,#ffe8d9,#fff0c9)}
+.primary{background:linear-gradient(115deg,#a83f69,#8242a0);box-shadow:0 7px 17px #8c3d6c35}
+.soft{background:linear-gradient(115deg,#ffe0eb,#eee3ff);color:#823e61}
+@media(prefers-reduced-motion:no-preference){.bubble{animation:tileFloat .55s ease both}.bubble:nth-child(2n){animation-delay:.06s}.bubble:nth-child(3n){animation-delay:.12s}@keyframes tileFloat{from{opacity:.7;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}}
+
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
