@@ -1638,17 +1638,23 @@ petChannel = supabaseClient
    $('chapterRows').innerHTML=(data||[]).map(c=>`<button class="chapter-row" data-chapter="${c.id}" ${c.status==='coming_soon'?'disabled':''}><span><strong>Chapitre ${c.chapter_number} — ${esc(c.title)}</strong><small>${c.status==='coming_soon'?'À venir':'Disponible'}</small></span><span>${c.status==='coming_soon'?'🔒':'♡'}</span></button>`).join('')||'Aucun chapitre disponible.';
  }
  function paginate(content){
-   const paragraphs=content.split(/\n\s*\n/);const result=[];let current='';
-   const limit=430;
-   paragraphs.forEach(part=>{
-     const pieces=part.length<=limit?[part]:(part.match(/[^.!?]+[.!?]+(?:\s|$)|[^.!?]+$/g)||[part]);
-     pieces.forEach(piece=>{
-       const candidate=current?(current+'\n\n'+piece):piece;
-       if(candidate.length>limit&&current){result.push(current.trim());current=piece;}
-       else current=candidate;
-     });
+   // Keep original line breaks and never split a sentence between pages.
+   const lines=String(content||'').split(/\r?\n/);
+   const result=[];let current='';
+   const limit=300;
+   const flush=()=>{if(current.trim())result.push(current.trim());current='';};
+   const add=(piece)=>{
+     const candidate=current?current+'\n'+piece:piece;
+     if(candidate.length>limit&&current){flush();current=piece;}
+     else current=candidate;
+   };
+   lines.forEach(line=>{
+     if(!line.trim()){if(current&&!current.endsWith('\n'))current+='\n';return;}
+     if(line.length<=limit){add(line);return;}
+     const sentences=line.match(/[^.!?]+(?:[.!?]+[”’"')\]]*)?(?:\s+|$)/g)||[line];
+     sentences.forEach(sentence=>add(sentence.trim()));
    });
-   if(current.trim())result.push(current.trim());
+   flush();
    return result.length?result:[''];
  }
  async function openChapter(id){
