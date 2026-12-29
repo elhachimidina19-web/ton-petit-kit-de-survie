@@ -1689,6 +1689,8 @@ petChannel = supabaseClient
    if(error){$('chapterRows').textContent='Impossible de charger les chapitres : '+error.message;return;}
    chapterList=(data||[]).map(c=>({...c,page_count:c.status==='coming_soon'?null:paginate(c.content||'').length}));
    await refreshChapterProgress();renderSharedProgress();renderChapterRows();
+   if(progressChannel)supabaseClient.removeChannel(progressChannel);
+   progressChannel=supabaseClient.channel('shared-book-reading-progress').on('postgres_changes',{event:'*',schema:'public',table:'book_reading_progress'},async()=>{await refreshChapterProgress();renderSharedProgress();renderChapterRows();}).subscribe();
  }
  function paginate(content){
    const page=$('readerPage');
