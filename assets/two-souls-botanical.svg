@@ -7,8 +7,6 @@
  <filter id="glow"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
 
-<circle cx="600" cy="170" r="132" fill="url(#moon)"/>
-<path d="M470 175a130 130 0 1 1 260 0a108 108 0 1 0-260 0" fill="#d879a0" opacity=".48" filter="url(#glow)"/>
 <g fill="url(#leaf)" stroke="#9a995a" stroke-width="2">
 <path d="M0 0Q70 18 115 105Q48 90 0 0M70 0Q150 20 175 100Q105 80 70 0M155 0Q230 35 238 120Q170 95 155 0M1200 0Q1130 18 1085 105Q1152 90 1200 0M1130 0Q1050 20 1025 100Q1095 80 1130 0M1045 0Q970 35 962 120Q1030 95 1045 0"/>
 <path d="M0 110Q65 120 90 200Q30 180 0 110M1200 110Q1135 120 1110 200Q1170 180 1200 110M0 250Q70 230 115 315Q45 310 0 250M1200 250Q1130 230 1085 315Q1155 310 1200 250"/>
