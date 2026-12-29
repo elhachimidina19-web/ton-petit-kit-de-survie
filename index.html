@@ -71,14 +71,30 @@ video{width:100%;border-radius:17px;background:#241d20;margin-top:12px}.center{t
 .nav-menu button.active{background:#ead3de;color:#71364e;font-weight:700}
 @keyframes navBubbleOpen{from{opacity:0;transform:translate(-50%,10px) scale(.94)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
 @media(min-width:650px){.nav{max-width:none;left:0;right:0;bottom:0;border:0;border-radius:0;box-shadow:none;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}.nav-menu{bottom:calc(88px + env(safe-area-inset-bottom))}}
+/* Navigation accueil + menu central + paramètres */
+.nav{display:grid;grid-template-columns:1fr 72px 1fr;justify-items:center;align-items:center;gap:12px}
+.nav-side{width:54px;height:54px;border:0!important;border-radius:50%!important;background:#f8edf2!important;color:#80546a!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:4px!important;box-shadow:0 5px 16px #71364e12}
+.nav-side span{font-size:23px;line-height:1.1}.nav-side small{font-size:9px;font-weight:700}
+.nav-bubble{grid-column:2;grid-row:1}
+.nav-menu{bottom:calc(88px + env(safe-area-inset-bottom))}
+.home-hero{text-align:center;padding:30px 18px 24px;min-height:145px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,#f9e8ee,#f3eaf5 60%,#eef1f8)}
+.home-hero h1{max-width:none;width:100%;font-size:clamp(29px,7vw,39px);margin:9px auto 8px;text-align:center}
+.home-hero .hero-sparkles{color:#b77c98;font-size:17px;letter-spacing:5px;margin-bottom:5px}
+.home-hero .hero-ornament{color:#b77c98;font-family:Georgia,serif;letter-spacing:2px;font-size:14px}
+.home-hero:after{content:none}
+.home-hero .eyebrow{letter-spacing:2px}
+#homeScreen .love-card{margin-top:4px}
+#settingsScreen .card{margin-top:18px}
+#settingsScreen .settings-account{margin-bottom:20px}
+@media(min-width:650px){.nav{max-width:none;left:0;right:0;bottom:0;border:0;border-radius:0;box-shadow:none;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}.nav-menu{bottom:calc(88px + env(safe-area-inset-bottom))}}
 /* Lecture nocturne dark romance */
 body.reader-mode #bookReaderScreen{background:#100d12;color:#e8dce4}
 body.reader-mode .reader-top{color:#b9a6b2}
 body.reader-mode .reader-top .book-back{background:#2a2029;color:#e8c4d4;border:1px solid #493342}
 body.reader-mode .reader-chapter-nav button{background:#2a2029;color:#e8c4d4;border:1px solid #493342}
-body.reader-mode .reader-page{background:linear-gradient(145deg,#211922,#19141c);color:#e8dfe5;border:1px solid #493443;box-shadow:0 14px 40px #0008;font-family:Georgia,'Times New Roman',serif;line-height:1.62}
-body.reader-mode .reader-page .chapter-heading{color:#e8bfd0}
-body.reader-mode .reader-page .chapter-epigraph{color:#bda6b4}
+body.reader-mode .reader-page{background:linear-gradient(145deg,#f1e8dc,#e8ddcf);color:#382c31;border:1px solid #796776;box-shadow:0 14px 40px #0008;font-family:Georgia,'Times New Roman',serif;line-height:1.62}
+body.reader-mode .reader-page .chapter-heading{color:#713e58}
+body.reader-mode .reader-page .chapter-epigraph{color:#806875}
 body.reader-mode .reader-controls button{background:#392735;color:#f0c7d8;border:1px solid #594052}
 body.reader-mode .reader-controls span,body.reader-mode .reader-hint{color:#ad9aa7}
 @media(prefers-reduced-motion:reduce){.nav-menu,.nav-bubble{animation:none;transition:none}}
@@ -192,7 +208,7 @@ body.reader-mode .reader-controls{flex:0 0 auto;margin:10px 0}body.reader-mode .
 <input id="email" type="email" placeholder="Adresse e-mail" autocomplete="username"><input id="password" type="password" placeholder="Mot de passe" autocomplete="current-password">
 <button class="primary" id="loginButton">Se connecter</button><button id="forgotPasswordButton">Mot de passe oublié ?</button><p id="loginMessage"></p></div>
 <div class="app hidden" id="app">
-<header class="top"><div class="brand">two souls<span> ♡</span></div><button class="logout" id="logoutButton">Déconnexion</button></header>
+<header class="top"><div class="brand">two souls<span> ♡</span></div></header>
 <main>
 
 
@@ -309,7 +325,7 @@ body.reader-mode .reader-controls{flex:0 0 auto;margin:10px 0}body.reader-mode .
 </section>
 
 <section class="screen active" id="homeScreen">
-<div class="card" id="notificationCard"><div class="eyebrow">♡ RESTER CONNECTÉES</div><h2>Nos notifications</h2><p class="sub">Active les notifications sur ce téléphone et choisis ce que tu souhaites recevoir.</p><button class="primary" id="enablePushButton" type="button">Activer les notifications sur ce téléphone</button><p class="notice" id="pushStatus" aria-live="polite">Les notifications ne sont pas encore configurées sur cet appareil.</p><div id="notificationOptions" class="hidden"><label class="line"><input type="checkbox" data-pref="reading" checked><span style="filter:none">📖 Lecture : nouveaux chapitres et progression</span></label><label class="line"><input type="checkbox" data-pref="attentions" checked><span style="filter:none">💗 Petites attentions</span></label><label class="line"><input type="checkbox" data-pref="events" checked><span style="filter:none">🎂 Événements du calendrier</span></label><label class="line"><input type="checkbox" data-pref="trips" checked><span style="filter:none">✈️ Nouveaux voyages</span></label><button class="soft" id="saveNotificationPrefs" type="button">Enregistrer mes préférences</button><p class="notice" id="notificationPrefsStatus"></p><button class="primary" id="testPushButton" type="button" style="width:100%;margin-top:12px">Envoyer une notification test ♡</button><p class="notice" id="testPushStatus" aria-live="polite"></p></div></div><div class="hero"><div class="eyebrow">A little world for two</div><h1>Bienvenue dans notre univers.</h1><p>Un endroit rempli de mots doux, de souvenirs et de petites surprises.</p><button class="primary" data-go="messagesScreen">Un petit mot pour toi ♡</button></div>
+</div><div class="hero home-hero"><div class="hero-sparkles" aria-hidden="true">✧　♡　✧</div><div class="eyebrow">A LITTLE WORLD FOR TWO</div><h1>Bienvenue dans notre univers</h1><div class="hero-ornament" aria-hidden="true">─── ♡ ───</div></div>
 <div class="love-card">
   <div class="love-kicker">♡ DEPUIS LE DÉBUT DE NOUS ♡</div>
   <h2 style="margin:10px 0;color:#71364e;">Notre histoire</h2>
@@ -319,11 +335,14 @@ body.reader-mode .reader-controls{flex:0 0 auto;margin:10px 0}body.reader-mode .
   <div class="love-foot">Depuis le 31 juillet 2026 à 20h ♡</div>
 </div>
 <div class="head"><h2>Nos petits espaces</h2><small>À découvrir ensemble</small></div><div class="grid">
-<button class="bubble pink" data-go="videoScreen"><span class="emoji">🎞️</span><strong>Notre vidéo</strong><small>Un souvenir rien qu'à nous</small></button>
+<button class="bubble pink" data-go="videoScreen"><span class="emoji">🎬</span><strong>Notre vidéo</strong><small>Un souvenir rien qu'à nous</small></button>
 <button class="bubble lilac" data-go="messagesScreen"><span class="emoji">💌</span><strong>Mots doux</strong><small>À ouvrir selon ton humeur</small></button>
-<button class="bubble peach" data-go="memoriesScreen"><span class="emoji">📸</span><strong>Souvenirs</strong><small>Nos moments précieux</small></button>
+<button class="bubble peach" data-go="memoriesScreen"><span class="emoji">📷</span><strong>Souvenirs</strong><small>Nos moments précieux</small></button>
 <button class="bubble mint" data-go="petScreen"><span class="emoji">🐾</span><strong>Notre petit monde</strong><small>Un compagnon à deux</small></button>
-<button class="bubble peach" data-go="travelScreen"><span class="emoji">🌍</span><strong>Nos voyages</strong><small>Le monde à deux</small></button></div>
+<button class="bubble peach" data-go="travelScreen"><span class="emoji">✈️</span><strong>Nos voyages</strong><small>Le monde à deux</small></button>
+<button class="bubble lilac" data-go="booksScreen"><span class="emoji">📚</span><strong>Nos livres</strong><small>Nos histoires à lire</small></button>
+<button class="bubble pink" data-go="calendarScreen"><span class="emoji">🗓️</span><strong>Calendrier</strong><small>Nos dates importantes</small></button>
+<button class="bubble mint" data-go="letterScreen"><span class="emoji">💌</span><strong>Notre lettre</strong><small>Un mot rien qu'à toi</small></button></div>
 <div class="card thought-card">
   <div class="eyebrow">♡ PENSÉE DU JOUR ♡</div>
   <h2 id="dailyThoughtTitle">Two souls, one story.</h2>
@@ -420,9 +439,22 @@ body.reader-mode .reader-controls{flex:0 0 auto;margin:10px 0}body.reader-mode .
   </div>
 </section>
 <section class="screen" id="letterScreen"><div class="eyebrow">Quelques mots pour toi</div><h1>Joyeux anniversaire mon cœur ♡</h1><div class="letter"><p>Joyeux anniversaire mon cœur. ❤️ Aujourd’hui, on célèbre une année de plus pour toi, mais aussi nos 3 mois à nous, et je ne pouvais pas rêver d’une plus belle personne avec qui partager ces moments. Je t’aime de tout mon cœur, bien plus que les mots ne sauront jamais l’expliquer. Et quand je pense à mon avenir, peu importe ce qu’il me réserve, il y a une personne que j’y vois naturellement, et c’est toi. J’ai envie de continuer à grandir à tes côtés, de créer encore des milliers de souvenirs avec toi et de découvrir tout ce que la vie nous réserve. Je t’aime Elea. ❤️</p><p class="center">Avec tout mon amour ♡</p></div></section>
+<section class="screen" id="settingsScreen">
+  <div class="eyebrow">♡ VOTRE ESPACE</div>
+  <h1>Paramètres</h1>
+  <p class="sub">Gérez votre expérience two souls.</p>
+  <div class="card" id="notificationCard"><div class="eyebrow">♡ RESTER CONNECTÉES</div><h2>Nos notifications</h2><p class="sub">Active les notifications sur ce téléphone et choisis ce que tu souhaites recevoir.</p><button class="primary" id="enablePushButton" type="button">Activer les notifications sur ce téléphone</button><p class="notice" id="pushStatus" aria-live="polite">Les notifications ne sont pas encore configurées sur cet appareil.</p><div id="notificationOptions" class="hidden"><label class="line"><input type="checkbox" data-pref="reading" checked><span style="filter:none">📖 Lecture : nouveaux chapitres et progression</span></label><label class="line"><input type="checkbox" data-pref="attentions" checked><span style="filter:none">💗 Petites attentions</span></label><label class="line"><input type="checkbox" data-pref="events" checked><span style="filter:none">🎂 Événements du calendrier</span></label><label class="line"><input type="checkbox" data-pref="trips" checked><span style="filter:none">✈️ Nouveaux voyages</span></label><button class="soft" id="saveNotificationPrefs" type="button">Enregistrer mes préférences</button><p class="notice" id="notificationPrefsStatus"></p><button class="primary" id="testPushButton" type="button" style="width:100%;margin-top:12px">Envoyer une notification test ♡</button><p class="notice" id="testPushStatus" aria-live="polite"></p></div>
+  <div class="card settings-account">
+    <div class="eyebrow">COMPTE</div>
+    <h2>Votre session</h2>
+    <p class="sub">Déconnectez-vous de two souls sur cet appareil.</p>
+    <button class="soft" id="logoutButton" type="button" style="width:100%">Se déconnecter</button>
+  </div>
+</section>
 </main>
 
 <nav class="nav" id="mainNav">
+  <button class="nav-side home-shortcut" id="homeShortcut" type="button" aria-label="Accueil"><span>⌂</span><small>Accueil</small></button>
   <div class="nav-menu hidden" id="navMenu" aria-label="Toutes les catégories">
     <button data-screen="homeScreen"><b>⌂</b>Accueil</button>
     <button data-screen="videoScreen"><b>▷</b>Vidéo</button>
@@ -437,6 +469,7 @@ body.reader-mode .reader-controls{flex:0 0 auto;margin:10px 0}body.reader-mode .
     <span class="nav-bubble-icon">✦</span>
     <span class="nav-bubble-label">Menu</span>
   </button>
+  <button class="nav-side settings-shortcut" id="settingsShortcut" type="button" aria-label="Paramètres"><span>⚙</span><small>Réglages</small></button>
 </nav>
 
 </div>
@@ -452,7 +485,9 @@ checkSession();
 document.getElementById('loginButton').addEventListener('click',async()=>{const email=document.getElementById('email').value.trim(),password=document.getElementById('password').value,msg=document.getElementById('loginMessage');msg.textContent='Connexion en cours…';const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});if(error){msg.textContent='Connexion impossible : vérifie ton e-mail et ton mot de passe.';return}if(!allowed.includes(data.user.id)){await supabaseClient.auth.signOut();msg.textContent='Ce compte n’est pas autorisé.';return}showApp()});
 document.getElementById('forgotPasswordButton').addEventListener('click',async()=>{const email=document.getElementById('email').value.trim(),msg=document.getElementById('loginMessage');if(!email){msg.textContent='Entre d’abord ton adresse e-mail.';return}const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:'https://elhachimidina19-web.github.io/ton-petit-kit-de-survie/'});msg.textContent=error?'Erreur : '+error.message:'Un lien de réinitialisation vient de t’être envoyé ! ♡'});
 supabaseClient.auth.onAuthStateChange(event=>{if(event==='PASSWORD_RECOVERY')setTimeout(async()=>{const next=prompt('Choisis ton nouveau mot de passe (8 caractères minimum) :');if(!next||next.length<8){alert('Le mot de passe doit contenir au moins 8 caractères.');return}const {error}=await supabaseClient.auth.updateUser({password:next});alert(error?'Erreur : '+error.message:'Ton mot de passe a été modifié ! ♡')},500)});
-document.getElementById('logoutButton').addEventListener('click',async()=>{const {error}=await supabaseClient.auth.signOut();if(error){alert('Erreur lors de la déconnexion.');return}app.classList.add('hidden');loginBox.classList.remove('hidden')});
+document.getElementById('logoutButton').addEventListener('click',async()=>{const {error}=await supabaseClient.auth.signOut();if(error){alert('Erreur lors de la déconnexion.');return}app.classList.add('hidden');loginBox.classList.remove('hidden');navigate('homeScreen')});
+document.getElementById('homeShortcut').addEventListener('click',()=>navigate('homeScreen'));
+document.getElementById('settingsShortcut').addEventListener('click',()=>navigate('settingsScreen'));
 function closeNavMenu(){const menu=document.getElementById('navMenu'),toggle=document.getElementById('navToggle');menu?.classList.add('hidden');toggle?.setAttribute('aria-expanded','false');toggle?.setAttribute('aria-label','Ouvrir les catégories')}
 function navigate(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));document.querySelectorAll('.nav-menu button').forEach(b=>b.classList.toggle('active',b.dataset.screen===id));closeNavMenu();window.scrollTo({top:0,behavior:'smooth'})}
 document.getElementById('navToggle').addEventListener('click',()=>{const menu=document.getElementById('navMenu'),toggle=document.getElementById('navToggle'),open=menu.classList.toggle('hidden')===false;toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',open?'Fermer les catégories':'Ouvrir les catégories')});
