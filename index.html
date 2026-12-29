@@ -57,21 +57,31 @@ main{max-width:720px;margin:auto;padding:12px 18px 36px}.screen{display:none;ani
 video{width:100%;border-radius:17px;background:#241d20;margin-top:12px}.center{text-align:center}
 @media(min-width:650px){main{padding-top:18px}.grid{grid-template-columns:repeat(3,1fr)}.nav{max-width:600px;left:50%;transform:translateX(-50%);bottom:12px;border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:10px 18px}}
 
-/* Navigation à 6 onglets */
-.nav {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-}
-
-.nav button {
-  min-width: 0;
-  padding-left: 2px;
-  padding-right: 2px;
-  font-size: 10px;
-}
-
-.nav button b {
-  font-size: 20px;
-}
+/* Menu central en bulle */
+.nav{display:flex;justify-content:center;align-items:center;min-height:84px;padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#fffdfef2,#fff8fbf7);border-top:1px solid #f0e3e8cc}
+.nav-bubble{width:62px;height:62px;border:1px solid #f0dce5!important;border-radius:50%!important;background:linear-gradient(145deg,#fff,#f8e6ee)!important;color:var(--wine)!important;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:0;box-shadow:0 7px 22px #71364e24;transition:transform .22s ease,box-shadow .22s ease}
+.nav-bubble:active{transform:scale(.94)}
+.nav-bubble-icon{font-size:25px;line-height:1.15}
+.nav-bubble-label{font-size:10px;font-weight:700}
+.nav-bubble[aria-expanded="true"]{transform:rotate(45deg);box-shadow:0 9px 26px #71364e35}
+.nav-menu{position:absolute;bottom:calc(88px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(330px,calc(100vw - 32px));padding:14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;background:#fffdfef5;border:1px solid #f0dfe6;border-radius:25px;box-shadow:0 16px 48px #43202d30;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);animation:navBubbleOpen .2s ease-out}
+.nav-menu.hidden{display:none!important}
+.nav-menu button{min-width:0;min-height:68px;border:0;border-radius:17px;background:#fbf2f5;color:#795064;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;font-size:10px;padding:7px 3px}
+.nav-menu button b{font-size:22px;line-height:1.1;font-weight:400}
+.nav-menu button.active{background:#ead3de;color:#71364e;font-weight:700}
+@keyframes navBubbleOpen{from{opacity:0;transform:translate(-50%,10px) scale(.94)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+@media(min-width:650px){.nav{max-width:none;left:0;right:0;bottom:0;border:0;border-radius:0;box-shadow:none;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}.nav-menu{bottom:calc(88px + env(safe-area-inset-bottom))}}
+/* Lecture nocturne dark romance */
+body.reader-mode #bookReaderScreen{background:#100d12;color:#e8dce4}
+body.reader-mode .reader-top{color:#b9a6b2}
+body.reader-mode .reader-top .book-back{background:#2a2029;color:#e8c4d4;border:1px solid #493342}
+body.reader-mode .reader-chapter-nav button{background:#2a2029;color:#e8c4d4;border:1px solid #493342}
+body.reader-mode .reader-page{background:linear-gradient(145deg,#211922,#19141c);color:#e8dfe5;border:1px solid #493443;box-shadow:0 14px 40px #0008;font-family:Georgia,'Times New Roman',serif;line-height:1.62}
+body.reader-mode .reader-page .chapter-heading{color:#e8bfd0}
+body.reader-mode .reader-page .chapter-epigraph{color:#bda6b4}
+body.reader-mode .reader-controls button{background:#392735;color:#f0c7d8;border:1px solid #594052}
+body.reader-mode .reader-controls span,body.reader-mode .reader-hint{color:#ad9aa7}
+@media(prefers-reduced-motion:reduce){.nav-menu,.nav-bubble{animation:none;transition:none}}
 
 
 /* Compagnons 3D manipulables */
@@ -412,30 +422,20 @@ body.reader-mode .reader-controls{flex:0 0 auto;margin:10px 0}body.reader-mode .
 <section class="screen" id="letterScreen"><div class="eyebrow">Quelques mots pour toi</div><h1>Joyeux anniversaire mon cœur ♡</h1><div class="letter"><p>Joyeux anniversaire mon cœur. ❤️ Aujourd’hui, on célèbre une année de plus pour toi, mais aussi nos 3 mois à nous, et je ne pouvais pas rêver d’une plus belle personne avec qui partager ces moments. Je t’aime de tout mon cœur, bien plus que les mots ne sauront jamais l’expliquer. Et quand je pense à mon avenir, peu importe ce qu’il me réserve, il y a une personne que j’y vois naturellement, et c’est toi. J’ai envie de continuer à grandir à tes côtés, de créer encore des milliers de souvenirs avec toi et de découvrir tout ce que la vie nous réserve. Je t’aime Elea. ❤️</p><p class="center">Avec tout mon amour ♡</p></div></section>
 </main>
 
-<nav class="nav">
-  <button class="active" data-screen="homeScreen">
-    <b>⌂</b>Accueil
-  </button>
-  <button data-screen="videoScreen">
-    <b>▷</b>Vidéo
-  </button>
-  <button data-screen="messagesScreen">
-    <b>♡</b>Messages
-  </button>
-  <button data-screen="memoriesScreen">
-    <b>▧</b>Souvenirs
-  </button>
-  <button data-screen="petScreen">
-    <b>🐾</b>Notre monde
-  </button>
-  <button data-screen="travelScreen">
-    <b>✈</b>Voyages
-  </button>
-  <button data-screen="booksScreen">
-    <b>▤</b>Livres
-  </button>
-  <button data-screen="calendarScreen">
-    <b>♡</b>Calendrier
+<nav class="nav" id="mainNav">
+  <div class="nav-menu hidden" id="navMenu" aria-label="Toutes les catégories">
+    <button data-screen="homeScreen"><b>⌂</b>Accueil</button>
+    <button data-screen="videoScreen"><b>▷</b>Vidéo</button>
+    <button data-screen="messagesScreen"><b>♡</b>Messages</button>
+    <button data-screen="memoriesScreen"><b>▧</b>Souvenirs</button>
+    <button data-screen="petScreen"><b>🐾</b>Notre monde</button>
+    <button data-screen="travelScreen"><b>✈</b>Voyages</button>
+    <button data-screen="booksScreen"><b>▤</b>Livres</button>
+    <button data-screen="calendarScreen"><b>♡</b>Calendrier</button>
+  </div>
+  <button class="nav-bubble" id="navToggle" type="button" aria-expanded="false" aria-controls="navMenu" aria-label="Ouvrir les catégories">
+    <span class="nav-bubble-icon">✦</span>
+    <span class="nav-bubble-label">Menu</span>
   </button>
 </nav>
 
@@ -453,8 +453,11 @@ document.getElementById('loginButton').addEventListener('click',async()=>{const 
 document.getElementById('forgotPasswordButton').addEventListener('click',async()=>{const email=document.getElementById('email').value.trim(),msg=document.getElementById('loginMessage');if(!email){msg.textContent='Entre d’abord ton adresse e-mail.';return}const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:'https://elhachimidina19-web.github.io/ton-petit-kit-de-survie/'});msg.textContent=error?'Erreur : '+error.message:'Un lien de réinitialisation vient de t’être envoyé ! ♡'});
 supabaseClient.auth.onAuthStateChange(event=>{if(event==='PASSWORD_RECOVERY')setTimeout(async()=>{const next=prompt('Choisis ton nouveau mot de passe (8 caractères minimum) :');if(!next||next.length<8){alert('Le mot de passe doit contenir au moins 8 caractères.');return}const {error}=await supabaseClient.auth.updateUser({password:next});alert(error?'Erreur : '+error.message:'Ton mot de passe a été modifié ! ♡')},500)});
 document.getElementById('logoutButton').addEventListener('click',async()=>{const {error}=await supabaseClient.auth.signOut();if(error){alert('Erreur lors de la déconnexion.');return}app.classList.add('hidden');loginBox.classList.remove('hidden')});
-function navigate(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.screen===id));window.scrollTo({top:0,behavior:'smooth'})}
-document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.screen)));document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.go)));
+function closeNavMenu(){const menu=document.getElementById('navMenu'),toggle=document.getElementById('navToggle');menu?.classList.add('hidden');toggle?.setAttribute('aria-expanded','false');toggle?.setAttribute('aria-label','Ouvrir les catégories')}
+function navigate(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));document.querySelectorAll('.nav-menu button').forEach(b=>b.classList.toggle('active',b.dataset.screen===id));closeNavMenu();window.scrollTo({top:0,behavior:'smooth'})}
+document.getElementById('navToggle').addEventListener('click',()=>{const menu=document.getElementById('navMenu'),toggle=document.getElementById('navToggle'),open=menu.classList.toggle('hidden')===false;toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',open?'Fermer les catégories':'Ouvrir les catégories')});
+document.querySelectorAll('.nav-menu button').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.screen)));
+document.addEventListener('click',e=>{if(!e.target.closest('#mainNav'))closeNavMenu()});document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.go)));
 document.querySelectorAll('.line').forEach(line=>line.addEventListener('click',e=>{if(e.target.tagName==='INPUT')return;if(!line.classList.contains('revealed')){e.preventDefault();line.classList.add('revealed')}}));
 document.getElementById('videoButton').addEventListener('click',async()=>{const notice=document.getElementById('videoNotice');notice.textContent='Chargement de votre vidéo…';const {data,error}=await supabaseClient.storage.from('elea-souvenirs').createSignedUrl('copy_B3967221-34E7-4BEB-9F3C-62DE48F1AD01-compressed.MOV',3600);if(error){notice.textContent='Impossible de charger la vidéo. Réessaie.';return}notice.innerHTML='';const v=document.createElement('video');v.controls=true;v.playsInline=true;v.src=data.signedUrl;notice.appendChild(v)});
 </script>
