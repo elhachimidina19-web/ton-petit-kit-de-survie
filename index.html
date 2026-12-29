@@ -1846,64 +1846,50 @@ petChannel = supabaseClient
    progressChannel=supabaseClient.channel('shared-book-reading-progress').on('postgres_changes',{event:'*',schema:'public',table:'book_reading_progress'},async()=>{await refreshChapterProgress();renderSharedProgress();renderChapterRows();}).subscribe();
  }
  function stripChapterFrontMatter(content,title,number){
-   const lines=String(content||'').replace(/\\r/g,'').split('\\n');
-   const expectedBook=/^NOCTURNE\\s*[—–-]/i;
-   if(lines.length&&expectedBook.test(lines[0].trim()))lines.shift();
-   const chapterPattern=new RegExp('^Chapitre\\\\s*'+Number(number)+'\\\\s*[—–-]\\\\s*'+String(title||'').replace(/[.*+?^${}()|[\\]\\\\]/g,'\\\\ function paginate(content){
+   const lines=String(content||'').replace(/\r/g,'').split('\n');
+   if(lines.length&&/^NOCTURNE\s*[—–-]/i.test(lines[0].trim()))lines.shift();
+   const heading=lines[0]?.trim()||'';
+   const expected='Chapitre '+Number(number)+' — '+String(title||'').trim();
+   if(heading.toLowerCase()===expected.toLowerCase())lines.shift();
+   while(lines.length&&!lines[0].trim())lines.shift();
+   return lines.join('\n');
+ }
+ function paginate(content){
    const page=$('readerPage');
-   const rect=page.getBoundingClientRect();
-   const style=getComputedStyle(page);
+   const width=Math.max(280,window.innerWidth-28);
+   const height=Math.max(260,Math.min(420,window.innerHeight*.38));
    const probe=page.cloneNode(false);
    probe.removeAttribute('id');
    probe.style.cssText=[
-     'position:fixed','left:-10000px','top:0','visibility:hidden',
-     'display:block','flex:none','transform:none','transition:none',
-     'width:'+Math.max(280,rect.width||window.innerWidth-28)+'px',
-     'height:'+Math.max(240,rect.height||window.innerHeight-300)+'px',
-     'min-height:0','max-height:none','overflow:visible',
-     'font-family:'+style.fontFamily,'font-size:'+style.fontSize,
-     'font-weight:'+style.fontWeight,'line-height:'+style.lineHeight,
-     'letter-spacing:'+style.letterSpacing,'padding:'+style.padding,
-     'border:'+style.border,'box-sizing:border-box','white-space:pre-wrap',
-     'overflow-wrap:anywhere'
+     'position:fixed','left:-10000px','top:0','visibility:hidden','display:block',
+     'width:'+width+'px','height:'+height+'px','min-height:0','max-height:none',
+     'overflow:visible','box-sizing:border-box','padding:clamp(14px,3.5vw,24px)',
+     "font-family:Georgia,'Times New Roman',serif",'font-size:14.5px','line-height:1.42',
+     'font-weight:400','letter-spacing:normal','white-space:pre-wrap','overflow-wrap:anywhere'
    ].join(';');
    document.body.appendChild(probe);
    const result=[];let current='';
-   const fits=value=>{probe.textContent=value;return probe.scrollHeight<=probe.clientHeight+2;};
+   const fits=value=>{probe.textContent=value;return probe.scrollHeight<=probe.clientHeight+1;};
    const flush=()=>{if(current.trim())result.push(current.trim());current='';};
    const addParagraph=paragraph=>{
-     const words=paragraph.trim().split(/\s+/).filter(Boolean);
-     if(!words.length)return;
-     let line='';
+     const words=paragraph.trim().split(/\s+/).filter(Boolean);let line='';
      for(const word of words){
        const candidate=line?line+' '+word:word;
-       const pageCandidate=current?(current+'\n'+candidate):candidate;
-       if(fits(pageCandidate)){line=candidate;continue;}
-       if(line){
-         if(current)current+='\n'+line;else current=line;
-         line='';
-       }
-       if(!fits(current?current+'\n'+word:word)){
-         flush();
-       }
+       if(fits(current?(current+'\n'+candidate):candidate)){line=candidate;continue;}
+       if(line){current=current?current+'\n'+line:line;line='';}
+       if(!fits(current?current+'\n'+word:word))flush();
        line=word;
      }
-     if(line){
-       const candidate=current?current+'\n'+line:line;
-       if(!fits(candidate)){flush();current=line;}else current=candidate;
-     }
+     if(line){const candidate=current?current+'\n'+line:line;if(!fits(candidate))flush();current=current?current+'\n'+line:line;}
    };
-   const paragraphs=String(content||'').replace(/\r/g,'').split(/\n\s*\n/);
-   paragraphs.forEach(paragraph=>{
-     const clean=paragraph.trim();
-     if(!clean)return;
+   String(content||'').replace(/\r/g,'').split(/\n\s*\n/).forEach(paragraph=>{
+     const clean=paragraph.trim();if(!clean)return;
      if(/^(DINA|ELEA)$/i.test(clean)){flush();current=clean;return;}
      addParagraph(clean);
    });
-   flush();probe.remove();
-   return result.length?result:[''];
+   flush();probe.remove();return result.length?result:[''];
  }
-')+' async function openChapter(id){
+ async function openChapter(id){
    const {data,error}=await supabaseClient.from('book_chapters').select('id,chapter_number,title,content').eq('id',id).single();
    if(error){alert('Impossible d’ouvrir ce chapitre : '+error.message);return;}
    activeChapter=data;document.body.classList.add('reader-mode');navigate('bookReaderScreen');
