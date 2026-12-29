@@ -317,7 +317,7 @@ body.reader-mode .reader-page{height:64dvh!important;min-height:520px!important;
 
 
 /* Lecture aérée mais resserrée : une ligne par phrase/dialogue, sans blanc artificiel */
-body.reader-mode .reader-page{height:64dvh!important;min-height:520px!important;max-height:900px!important;flex:0 0 auto!important;width:100%!important;padding:clamp(18px,4vw,30px)!important;font-size:23px!important;line-height:1.45!important;white-space:pre-wrap!important;overflow:hidden!important}
+body.reader-mode .reader-page{height:64dvh!important;min-height:520px!important;max-height:900px!important;flex:0 0 auto!important;width:100%!important;padding:clamp(18px,4vw,30px)!important;font-size:18px!important;line-height:1.5!important;white-space:pre-wrap!important;overflow:hidden!important}
 
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
@@ -1872,7 +1872,7 @@ petChannel = supabaseClient
      'position:fixed','left:-10000px','top:0','visibility:hidden','display:block',
      'width:'+width+'px','height:'+height+'px','min-height:0','max-height:none',
      'overflow:visible','box-sizing:border-box','padding:clamp(18px,4vw,30px)',
-     "font-family:Georgia,'Times New Roman',serif",'font-size:23px','line-height:1.45',
+     "font-family:Georgia,'Times New Roman',serif",'font-size:18px','line-height:1.5',
      'font-weight:400','letter-spacing:normal','white-space:pre-wrap','overflow-wrap:anywhere'
    ].join(';');
    document.body.appendChild(probe);
