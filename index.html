@@ -1896,7 +1896,7 @@ petChannel = supabaseClient
    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
    pages=paginate(stripChapterFrontMatter(data.content,data.title,data.chapter_number));pageIndex=0;
    const {data:{user}}=await supabaseClient.auth.getUser();
-   if(user){const {data:prog}=await supabaseClient.from('book_reading_progress').select('current_page,total_pages').eq('user_id',user.id).eq('chapter_id',id).maybeSingle();if(prog?.current_page&&prog.total_pages===pages.length)pageIndex=Math.min(Math.max(0,prog.current_page-1),pages.length-1);}
+   if(user){const {data:prog}=await supabaseClient.from('book_reading_progress').select('current_page,total_pages').eq('user_id',user.id).eq('chapter_id',id).maybeSingle();if(prog?.current_page&&prog.total_pages>0){const ratio=prog.total_pages>1?(prog.current_page-1)/(prog.total_pages-1):0;pageIndex=Math.min(Math.max(0,Math.round(ratio*(pages.length-1))),pages.length-1);}}
    $('readerChapterLabel').textContent='Chapitre '+data.chapter_number+' · '+data.title;
    const chapterIndex=chapterList.findIndex(c=>c.id===id);$('prevChapter').disabled=chapterIndex<=0||chapterList[chapterIndex-1]?.status==='coming_soon';$('nextChapter').disabled=chapterIndex<0||chapterIndex>=chapterList.length-1||chapterList[chapterIndex+1]?.status==='coming_soon';
    renderPage();
