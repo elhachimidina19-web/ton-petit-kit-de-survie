@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420">
+<defs>
+ <radialGradient id="bg"><stop stop-color="#42101f"/><stop offset="1" stop-color="#13070d"/></radialGradient>
+ <radialGradient id="moon"><stop stop-color="#f8b4c3" stop-opacity=".65"/><stop offset="1" stop-color="#8f294b" stop-opacity=".05"/></radialGradient>
+ <linearGradient id="leaf" x2="1" y2="1"><stop stop-color="#71804a"/><stop offset=".55" stop-color="#34472c"/><stop offset="1" stop-color="#17271d"/></linearGradient>
+ <linearGradient id="flower" x2="0" y2="1"><stop stop-color="#ed6685"/><stop offset="1" stop-color="#68152f"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="1200" height="420" rx="32" fill="url(#bg)"/>
+<circle cx="600" cy="170" r="132" fill="url(#moon)"/>
+<path d="M470 175a130 130 0 1 1 260 0a108 108 0 1 0-260 0" fill="#e88ca6" opacity=".8" filter="url(#glow)"/>
+<g fill="url(#leaf)" stroke="#9a995a" stroke-width="2">
+<path d="M0 0Q70 18 115 105Q48 90 0 0M70 0Q150 20 175 100Q105 80 70 0M155 0Q230 35 238 120Q170 95 155 0M1200 0Q1130 18 1085 105Q1152 90 1200 0M1130 0Q1050 20 1025 100Q1095 80 1130 0M1045 0Q970 35 962 120Q1030 95 1045 0"/>
+<path d="M0 110Q65 120 90 200Q30 180 0 110M1200 110Q1135 120 1110 200Q1170 180 1200 110M0 250Q70 230 115 315Q45 310 0 250M1200 250Q1130 230 1085 315Q1155 310 1200 250"/>
+</g>
+<g fill="none" stroke="#71804a" stroke-width="5" opacity=".95"><path d="M0 0Q65 100 30 180T80 330M1200 0Q1135 100 1170 180T1120 330"/></g>
+<g fill="url(#flower)" stroke="#f08aa1" stroke-width="2">
+<path d="M105 165Q15 70 60 40Q125 50 105 165Q120 40 170 55Q205 110 105 165Q185 95 220 140Q210 205 105 165Q200 190 170 235Q110 250 105 165Q65 250 25 210Q15 165 105 165Z"/>
+<path d="M1095 165Q1185 70 1140 40Q1075 50 1095 165Q1080 40 1030 55Q995 110 1095 165Q1015 95 980 140Q990 205 1095 165Q1000 190 1030 235Q1090 250 1095 165Q1135 250 1175 210Q1185 165 1095 165Z"/>
+</g>
+<g fill="#ffd3df" opacity=".95"><circle cx="300" cy="92" r="4"/><circle cx="900" cy="80" r="4"/><path d="M340 52l5 14 14 5-14 5-5 14-5-14-14-5 14-5zM860 135l4 12 12 4-12 4-4 12-4-12-12-4 12-4z"/></g>
+</svg>
