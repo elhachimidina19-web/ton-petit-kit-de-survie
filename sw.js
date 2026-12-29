@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'two-souls-v2';
+const CACHE_NAME = 'two-souls-v3';
 
 const FILES = [
   './',
@@ -64,3 +64,6 @@ self.addEventListener('fetch', event => {
       .catch(() => caches.match(request))
   );
 });
+
+self.addEventListener('push',event=>{let data={};try{data=event.data?event.data.json():{};}catch(_){}event.waitUntil(self.registration.showNotification(data.title||'two souls ♡',{body:data.body||'Tu as une petite notification.',icon:'./icons/icon-192.png',badge:'./icons/icon-192.png',data:{url:data.url||'./'}}));});
+self.addEventListener('notificationclick',event=>{event.notification.close();const target=new URL(event.notification.data?.url||'./',self.location.origin).href;event.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(list=>{for(const client of list)if(client.url.startsWith(self.location.origin)&&'focus'in client)return client.focus();return clients.openWindow(target);}));});
