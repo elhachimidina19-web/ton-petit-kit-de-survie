@@ -406,6 +406,18 @@ body{
 .create-story-tile .plus{width:clamp(48px,16vw,62px);height:clamp(48px,16vw,62px);flex-shrink:0}
 .create-story-tile strong{font-size:clamp(15px,4.5vw,19px)}
 .create-story-tile .book-heart{font-size:clamp(30px,10vw,42px);margin-top:0}
+
+/* Éditeur d'histoires Two Souls */
+.story-editor{background:#fff;border:1px solid var(--line);border-radius:24px;padding:18px;margin:16px 0;box-shadow:var(--shadow)}
+.story-editor input,.story-editor textarea{width:100%;border:1px solid #ecdce3;border-radius:13px;background:#fffafb;padding:13px;color:var(--ink);margin:6px 0 13px}
+.story-editor textarea{min-height:43vh;resize:vertical;line-height:1.7;font-family:Georgia,serif;font-size:16px}
+.story-editor .chapter-list-editor{display:flex;gap:7px;overflow-x:auto;padding:5px 0 12px}
+.chapter-pill{white-space:nowrap;border:1px solid #ecdce3;background:#fff8fb;color:#80546a;border-radius:16px;padding:9px 12px}
+.chapter-pill.active{background:#873e59;color:white}
+.story-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.story-actions button{flex:1;min-width:120px}
+.story-share{background:#f8eaf0;color:#873e59;border:1px solid #edd5df;border-radius:14px;padding:12px;font-weight:700}
+.story-editor-label{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#ad7187;font-weight:700}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
@@ -600,6 +612,20 @@ body{
   <div id="booksGrid" class="books-grid"></div>
   <p id="booksMessage" class="notice"></p>
   <div class="story-modal hidden" id="newStoryModal"><div class="story-sheet"><button class="story-close" id="closeNewStory" type="button">×</button><div class="eyebrow">♡ UNE NOUVELLE AVENTURE</div><h2>Créer une histoire</h2><label for="newStoryTitle">Titre de l'histoire</label><input id="newStoryTitle" maxlength="120" placeholder="Le titre de ton roman"><label for="newStoryDescription">Résumé (facultatif)</label><textarea id="newStoryDescription" maxlength="2000" placeholder="De quoi parle ton histoire ?"></textarea><p class="notice">Ton histoire sera privée et enregistrée dans tes brouillons. Tu pourras la partager plus tard.</p><button class="primary" id="saveNewStory" type="button">Créer mon histoire ♡</button><p class="notice" id="newStoryStatus"></p></div></div>
+</section>
+<section class="screen" id="storyEditorScreen">
+ <button class="book-back" id="storyEditorBack" type="button">← Bibliothèque</button>
+ <div class="eyebrow">♡ ATELIER D'ÉCRITURE</div><h1 id="storyEditorHeading">Mon histoire</h1>
+ <div class="story-editor">
+  <label class="story-editor-label" for="storyEditTitle">Titre du roman</label><input id="storyEditTitle" maxlength="120">
+  <label class="story-editor-label" for="storyEditDescription">Résumé</label><textarea id="storyEditDescription" style="min-height:90px;font-family:inherit" maxlength="2000"></textarea>
+  <div class="story-actions"><button class="primary" id="saveStoryMeta" type="button">Enregistrer les infos</button><button class="story-share" id="toggleStoryShare" type="button">Partager avec ma moitié ♡</button></div>
+  <div class="divider"></div><h2>Mes chapitres</h2><div id="storyChapterTabs" class="chapter-list-editor"></div>
+  <label class="story-editor-label" for="storyChapterTitle">Titre du chapitre</label><input id="storyChapterTitle" maxlength="160" placeholder="Titre du chapitre">
+  <label class="story-editor-label" for="storyChapterContent">Ton texte</label><textarea id="storyChapterContent" placeholder="Ton histoire commence ici…"></textarea>
+  <div class="story-actions"><button class="primary" id="saveStoryChapter" type="button">Enregistrer le chapitre ♡</button><button class="story-share" id="addStoryChapter" type="button">+ Nouveau chapitre</button></div>
+  <p class="notice" id="storyEditorStatus" aria-live="polite">Tes textes ne sont visibles que par toi tant que tu ne partages pas l'histoire.</p>
+ </div>
 </section>
 <section class="screen" id="bookDetailScreen">
   <button class="book-back" data-go="booksScreen">← Bibliothèque</button>
@@ -1349,6 +1375,271 @@ startCalendarSync();
   }
  });
  $('saveNewStory')?.addEventListener('click',async()=>{const title=$('newStoryTitle').value.trim();if(!title){$('newStoryStatus').textContent='Choisis un titre pour ton histoire.';return;}const {data:{user}}=await supabaseClient.auth.getUser();if(!user){$('newStoryStatus').textContent='Connecte-toi pour créer une histoire.';return;}const {error}=await supabaseClient.from('author_stories').insert({author_id:user.id,title,description:$('newStoryDescription').value.trim(),is_shared:false,status:'draft'});if(error){$('newStoryStatus').textContent='Erreur : '+error.message;return;}$('newStoryModal').classList.add('hidden');$('newStoryTitle').value='';$('newStoryDescription').value='';await loadBooks();});
+ async function openBook(id){
+   activeBook=books.find(b=>b.id===id);if(!activeBook)return;
+   navigate('bookDetailScreen');
+   $('bookDetail').innerHTML=`<div class="book-detail"><div class="book-detail-cover">${activeBook.cover_url?`<img src="${esc(activeBook.cover_url)}" alt="Couverture de ${esc(activeBook.title)}" style="width:100%;border-radius:12px">`:cover(activeBook.title)}</div><h1>${esc(activeBook.title)}</h1><p class="sub">${esc(activeBook.author||'')}</p><div class="book-summary collapsed" id="bookSummary"><h3>Résumé</h3><p class="summary-copy">${esc(activeBook.description||'Résumé à venir.')}</p><button class="summary-toggle" id="summaryToggle" type="button">Afficher le résumé</button></div><div class="reading-progress-card"><h3>Votre lecture ♡</h3><div id="sharedReadingProgress"><p class="sub">Chargement de la progression…</p></div></div></div><div class="chapter-list"><h2>Chapitres</h2><div id="chapterRows" class="notice">Chargement des chapitres…</div></div>`;
+   const {data,error}=await supabaseClient.from('book_chapters').select('id,chapter_number,title,status,content').eq('book_id',id).order('chapter_number');
+   if(error){$('chapterRows').textContent='Impossible de charger les chapitres : '+error.message;return;}
+   chapterList=(data||[]).map(c=>({...c,page_count:c.status==='coming_soon'?null:paginate(stripChapterFrontMatter(c.content||'',c.title,c.chapter_number)).length}));
+   await refreshChapterProgress();renderSharedProgress();renderChapterRows();
+   if(progressChannel)supabaseClient.removeChannel(progressChannel);
+   progressChannel=supabaseClient.channel('shared-book-reading-progress').on('postgres_changes',{event:'*',schema:'public',table:'book_reading_progress'},async()=>{await refreshChapterProgress();renderSharedProgress();renderChapterRows();}).subscribe();
+ }
+ function stripChapterFrontMatter(content,title,number){
+   const lines=String(content||'').replace(/\r/g,'').split('\n');
+   if(lines.length&&/^NOCTURNE\s*[—–-]/i.test(lines[0].trim()))lines.shift();
+   const heading=lines[0]?.trim()||'';
+   const expected='Chapitre '+Number(number)+' — '+String(title||'').trim();
+   if(heading.toLowerCase()===expected.toLowerCase())lines.shift();
+   while(lines.length&&!lines[0].trim())lines.shift();
+   return lines.join('\n');
+ }
+ function paginate(content){
+   const page=$('readerPage');
+   const width=Math.max(280,window.innerWidth-28);
+   const height=Math.max(420,window.innerHeight*.64);
+   const probe=document.createElement('div');
+   probe.style.cssText=[
+     'position:fixed','left:-10000px','top:0','visibility:hidden','display:block',
+     'width:'+width+'px','height:'+height+'px','min-height:0','max-height:none',
+     'overflow:hidden','box-sizing:border-box','padding:clamp(18px,4vw,30px)',
+     "font-family:Georgia,'Times New Roman',serif",'font-size:16px','line-height:1.5',
+     'font-weight:400','letter-spacing:normal','white-space:pre-wrap','overflow-wrap:anywhere'
+   ].join(';');
+   document.body.appendChild(probe);
+   const result=[];let current='';
+   const fits=value=>{probe.textContent=value;return probe.scrollHeight<=probe.clientHeight+1;};
+   const flush=()=>{if(current.trim())result.push(current.trim());current='';};
+   const addLine=line=>{
+     let remaining=line;
+     while(remaining){
+       const candidate=current?current+'\n'+remaining:remaining;
+       if(fits(candidate)){current=candidate;return;}
+       const words=remaining.split(/\s+/);
+       let low=1,high=words.length,best=0;
+       while(low<=high){
+         const mid=Math.floor((low+high)/2);
+         const chunk=words.slice(0,mid).join(' ');
+         const test=current?current+'\n'+chunk:chunk;
+         if(fits(test)){best=mid;low=mid+1;}else high=mid-1;
+       }
+       if(best>0){
+         const chunk=words.slice(0,best).join(' ');
+         current=current?current+'\n'+chunk:chunk;
+         remaining=words.slice(best).join(' ');
+         if(remaining)flush();
+       }else{
+         if(current){flush();continue;}
+         current=remaining;
+         remaining='';
+       }
+     }
+   };
+   String(content||'').replace(/\r/g,'').split('\n').forEach(raw=>{
+     const line=raw.trim();if(!line)return;
+     if(/^(DINA|ELEA)$/i.test(line)){flush();current=line;return;}
+     if(/^(?:[1-6]\.\s|(?:Deuxième|Troisième|Quatrième|Cinquième|Première)\s+partie\b|PARTIE\s+\d+)/i.test(line)){flush();current=line;return;}
+     if(/^FIN DU CHAPITRE\b/i.test(line)){flush();current=line;return;}
+     addLine(line);
+   });
+   flush();probe.remove();return result.length?result:[''];
+ }
+ async function openChapter(id){
+   const {data,error}=await supabaseClient.from('book_chapters').select('id,chapter_number,title,content').eq('id',id).single();
+   if(error){alert('Impossible d’ouvrir ce chapitre : '+error.message);return;}
+   activeChapter=data;document.body.classList.add('reader-mode');navigate('bookReaderScreen');
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+   pages=paginate(stripChapterFrontMatter(data.content,data.title,data.chapter_number));pageIndex=0;
+   const {data:{user}}=await supabaseClient.auth.getUser();
+   if(user){const {data:prog}=await supabaseClient.from('book_reading_progress').select('current_page,total_pages').eq('user_id',user.id).eq('chapter_id',id).maybeSingle();if(prog?.current_page&&prog.total_pages>0){const ratio=prog.total_pages>1?(prog.current_page-1)/(prog.total_pages-1):0;pageIndex=Math.min(Math.max(0,Math.round(ratio*(pages.length-1))),pages.length-1);}}
+   $('readerChapterLabel').textContent='Chapitre '+data.chapter_number+' · '+data.title;
+   const chapterIndex=chapterList.findIndex(c=>c.id===id);$('prevChapter').disabled=chapterIndex<=0||chapterList[chapterIndex-1]?.status==='coming_soon';$('nextChapter').disabled=chapterIndex<0||chapterIndex>=chapterList.length-1||chapterList[chapterIndex+1]?.status==='coming_soon';
+   renderPage();
+ }
+ async function saveProgress(){
+   const {data:{user}}=await supabaseClient.auth.getUser();if(!user||!activeChapter)return;
+   const nextPage=pageIndex+1;
+   const {data:previous}=await supabaseClient.from('book_reading_progress').select('current_page,total_pages').eq('user_id',user.id).eq('chapter_id',activeChapter.id).maybeSingle();
+   const {error}=await supabaseClient.from('book_reading_progress').upsert({user_id:user.id,chapter_id:activeChapter.id,current_page:nextPage,total_pages:pages.length,updated_at:new Date().toISOString()},{onConflict:'user_id,chapter_id'});
+   if(error){console.warn('Progression non enregistrée',error.message);return;}
+   if(nextPage>=pages.length&&(!previous||previous.current_page<previous.total_pages)){
+     const partner=user.id==='e8148849-0694-43a3-9d59-eb23c3204202'?'e66be10a-fd34-44da-b7b9-69ef67b94482':'e8148849-0694-43a3-9d59-eb23c3204202';
+     await window.sendTwoSoulsPush?.(partner,'reading','📖 Chapitre terminé !',(user.id==='e8148849-0694-43a3-9d59-eb23c3204202'?'Dina':'Elea')+' a terminé le chapitre '+activeChapter.chapter_number+' — '+activeChapter.title+'.');
+   }
+ }
+ function renderPage(){
+   const el=$('readerPage');el.classList.add('turning');
+   setTimeout(()=>{el.textContent=pages[pageIndex]||'';el.classList.remove('turning');$('pageCounter').textContent=(pageIndex+1)+' / '+pages.length;$('prevPage').disabled=pageIndex===0;$('nextPage').disabled=pageIndex===pages.length-1;saveProgress();},110);
+ }
+ function move(delta){const next=pageIndex+delta;if(next<0||next>=pages.length)return;pageIndex=next;renderPage();}
+ grid.addEventListener('click',e=>{const b=e.target.closest('[data-book]');if(b)openBook(b.dataset.book);});
+ $('bookDetail').addEventListener('click',e=>{if(e.target.closest('#summaryToggle')){toggleSummary();return;}const b=e.target.closest('[data-chapter]');if(b&&!b.disabled)openChapter(b.dataset.chapter);});
+ $('prevPage').addEventListener('click',()=>move(-1));$('nextPage').addEventListener('click',()=>move(1));
+ $('readerBack').addEventListener('click',async()=>{if(pageIndex===pages.length-1)await saveProgress();document.body.classList.remove('reader-mode');navigate('bookDetailScreen');await refreshChapterProgress();renderChapterRows();});
+ $('prevChapter').addEventListener('click',()=>{const i=chapterList.findIndex(c=>c.id===activeChapter?.id);if(i>0)openChapter(chapterList[i-1].id);});
+ $('nextChapter').addEventListener('click',()=>{const i=chapterList.findIndex(c=>c.id===activeChapter?.id);if(i>=0&&i<chapterList.length-1&&chapterList[i+1].status!=='coming_soon')openChapter(chapterList[i+1].id);});
+ let touchX=0;const page=$('readerPage');
+ page.addEventListener('touchstart',e=>{touchX=e.changedTouches[0].clientX;},{passive:true});
+ page.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-touchX;if(Math.abs(dx)>45)move(dx<0?1:-1);},{passive:true});
+ const originalNavigate=window.navigate;
+ document.querySelectorAll('.nav button').forEach(btn=>btn.addEventListener('click',()=>{if(btn.dataset.screen==='booksScreen')loadBooks();}));
+ loadBooks();
+})();
+</script>
+<script>
+(function(){
+ const PUBLIC_KEY='BC4tCWZUxjWxEXbzN3oTCRObikubCnvnQD5hXrpuRvfnNncADd1iMA6LVTwswTx6t8dJ2j-l1slVKOuGDuOy3ew';
+ const USERS=['e8148849-0694-43a3-9d59-eb23c3204202','e66be10a-fd34-44da-b7b9-69ef67b94482'];
+ const $=id=>document.getElementById(id),status=$('pushStatus'),options=$('notificationOptions');
+ if(!$('enablePushButton'))return;
+ const bytes=s=>{const raw=atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(raw,c=>c.charCodeAt(0));};
+ async function user(){const {data:{user}}=await supabaseClient.auth.getUser();return user;}
+ async function prefs(){const u=await user();if(!u)return;const {data}=await supabaseClient.from('notification_preferences').select('*').eq('user_id',u.id).maybeSingle();['reading','attentions','events','trips'].forEach(k=>{document.querySelector('[data-pref="'+k+'"]').checked=data?data[k]!==false:true;});}
+ async function refresh(){if(!('serviceWorker'in navigator)||!('PushManager'in window)){status.textContent='Notifications push non prises en charge sur ce navigateur.';return;}const reg=await navigator.serviceWorker.getRegistration('./'),sub=reg?await reg.pushManager.getSubscription():null;if(sub){status.textContent='Notifications activées sur ce téléphone ♡';options.classList.remove('hidden');await prefs();}}
+ $('enablePushButton').addEventListener('click',async()=>{try{if(!('serviceWorker'in navigator)||!('PushManager'in window))throw Error('Ce navigateur ne prend pas en charge les notifications push.');const permission=await Notification.requestPermission();if(permission!=='granted')throw Error('Autorisation refusée. Active-la dans les réglages de ton iPhone.');const reg=await navigator.serviceWorker.register('./sw.js');await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes(PUBLIC_KEY)});const u=await user();if(!u||!USERS.includes(u.id))throw Error('Connecte-toi avec ton compte two souls.');const {error}=await supabaseClient.from('push_subscriptions').upsert({user_id:u.id,endpoint:sub.endpoint,subscription:sub.toJSON(),updated_at:new Date().toISOString()},{onConflict:'endpoint'});if(error)throw error;status.textContent='Notifications activées sur ce téléphone ♡';options.classList.remove('hidden');await prefs();}catch(e){status.textContent=e.message||'Impossible d’activer les notifications.';console.error(e);}});
+ $('saveNotificationPrefs').addEventListener('click',async()=>{const u=await user();if(!u)return;const row={user_id:u.id,updated_at:new Date().toISOString()};['reading','attentions','events','trips'].forEach(k=>row[k]=document.querySelector('[data-pref="'+k+'"]').checked);const {error}=await supabaseClient.from('notification_preferences').upsert(row,{onConflict:'user_id'});$('notificationPrefsStatus').textContent=error?'Erreur : '+error.message:'Préférences enregistrées ♡';});
+ window.sendTwoSoulsPush=async(target,category,title,body)=>{const {data:{session}}=await supabaseClient.auth.getSession();if(!session)throw Error('Connecte-toi pour envoyer une notification.');const {data,error}=await supabaseClient.functions.invoke('send-push-notification',{body:{target_user_id:target,category,title,body}});if(error)throw error;return data;};
+ $('testPushButton').addEventListener('click',async()=>{const button=$('testPushButton'),label=$('testPushStatus');button.disabled=true;label.textContent='Envoi de la notification…';try{const u=await user();if(!u||!USERS.includes(u.id))throw Error('Compte non reconnu.');const result=await window.sendTwoSoulsPush(u.id,'test','💗 Test de two souls','Bonne nouvelle ! Les notifications de ton téléphone fonctionnent.');const sent=Number(result?.sent??result?.data?.sent??0);if(sent>0){label.textContent='Notification envoyée ! Regarde ton écran verrouillé ♡';}else if(result&&typeof result==='object'&&('sent' in result||'data' in result)){throw Error('Aucun abonnement actif confirmé par le serveur.');}else{label.textContent='Demande acceptée ! Vérifie ton écran verrouillé ♡';}}catch(e){console.error(e);label.textContent='Échec du test : '+(e.message||'erreur inconnue');}finally{button.disabled=false;}});
+ refresh();
+})();
+</script>
+<script>
+/* TWO SOULS — compagnon 2D et synchronisation */
+(()=>{
+const $=id=>document.getElementById(id);
+const petsDisplay=$('petsDisplay'),petNameInput=$('petName'),petTypeInput=$('petType'),adoptPetButton=$('adoptPetButton'),petMessage=$('petMessage');
+if(!petsDisplay||!window.supabase)return;
+let sharedPets=[],currentUserId=null,activePetId=null,petActionsOpen=false,petChannel=null;
+const petActions=[{id:'feed',icon:'🍓',label:'Nourrir'},{id:'play',icon:'🎾',label:'Jouer'},{id:'cuddle',icon:'💗',label:'Câliner'},{id:'wash',icon:'🫧',label:'Laver'},{id:'sleep',icon:'🌙',label:'Coucher'}];
+const message=t=>{if(petMessage)petMessage.textContent=t;};
+function needBar(label,value){const n=Math.max(0,Math.min(100,Number(value)||0));const el=document.createElement('div');el.className='pet-hud-item';el.innerHTML='<strong>'+label+' · '+n+'%</strong><div class="pet-hud-track"><div class="pet-hud-fill" style="width:'+n+'%"></div></div>';return el;}
+function illustration(type){
+ const shadow='<ellipse cx="180" cy="214" rx="105" ry="12" fill="#47634b" opacity=".14"/>';
+ if(type==='border_collie'||type==='dog'){
+  const coat=type==='border_collie'?'#fffaf3':'#d6a078',ear=type==='border_collie'?'#34313b':'#a66e4e';
+  return '<svg viewBox="0 0 360 245" role="img" aria-label="Petit chiot dessiné">'+shadow+'<path d="M104 162Q62 162 67 193Q73 215 111 186" fill="none" stroke="'+coat+'" stroke-width="19" stroke-linecap="round"/><ellipse cx="181" cy="163" rx="91" ry="57" fill="'+coat+'"/><path d="M128 193Q124 215 139 216M220 193Q224 215 239 214" fill="none" stroke="'+coat+'" stroke-width="19" stroke-linecap="round"/><path d="M130 80Q93 40 91 91Q91 126 130 139Z" fill="'+ear+'"/><path d="M230 80Q267 40 269 91Q269 126 230 139Z" fill="'+ear+'"/><ellipse cx="180" cy="119" rx="72" ry="69" fill="'+coat+'" stroke="#e9e1d8" stroke-width="2"/>'+(type==='border_collie'?'<path d="M116 95Q112 48 151 59L163 106L144 137Z" fill="#34313b"/><path d="M203 61Q247 44 245 98L220 137L198 112Z" fill="#34313b"/><path d="M151 62Q180 42 207 65L207 119Q180 143 151 119Z" fill="#fffaf3"/>':'')+'<ellipse cx="155" cy="119" rx="7" ry="9" fill="#493b3b"/><ellipse cx="205" cy="119" rx="7" ry="9" fill="#493b3b"/><circle cx="157" cy="116" r="2.5" fill="#fff"/><circle cx="207" cy="116" r="2.5" fill="#fff"/><ellipse cx="180" cy="143" rx="10" ry="7" fill="#594343"/><path d="M180 150Q170 162 158 151M180 150Q190 162 202 151" fill="none" stroke="#765b55" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="132" cy="143" rx="12" ry="7" fill="#f3b4ad" opacity=".6"/><ellipse cx="228" cy="143" rx="12" ry="7" fill="#f3b4ad" opacity=".6"/></svg>';
+ }
+ if(type==='otter')return '<svg viewBox="0 0 360 245" role="img" aria-label="Petite loutre dessinée">'+shadow+'<path d="M100 169Q52 178 65 201Q78 217 119 188" fill="none" stroke="#a97959" stroke-width="23" stroke-linecap="round"/><ellipse cx="180" cy="165" rx="92" ry="52" fill="#ad8060"/><ellipse cx="180" cy="177" rx="54" ry="29" fill="#f0d6b7"/><circle cx="180" cy="108" r="66" fill="#ad8060"/><circle cx="132" cy="61" r="19" fill="#9b6d50"/><circle cx="228" cy="61" r="19" fill="#9b6d50"/><circle cx="132" cy="61" r="9" fill="#eac9a7"/><circle cx="228" cy="61" r="9" fill="#eac9a7"/><ellipse cx="180" cy="127" rx="43" ry="31" fill="#f0d6b7"/><circle cx="158" cy="103" r="6" fill="#403333"/><circle cx="202" cy="103" r="6" fill="#403333"/><ellipse cx="180" cy="122" rx="9" ry="6" fill="#403333"/><path d="M180 129Q170 140 161 130M180 129Q190 140 199 130" fill="none" stroke="#795747" stroke-width="3" stroke-linecap="round"/></svg>';
+ return '<svg viewBox="0 0 360 245" role="img" aria-label="Bébé dinosaure dessiné">'+shadow+'<ellipse cx="176" cy="164" rx="91" ry="53" fill="#a8c795"/><path d="M105 170Q58 182 67 203Q77 216 119 190" fill="none" stroke="#8cae7e" stroke-width="24" stroke-linecap="round"/><path d="M130 75L142 49L159 76L178 42L195 77L215 54L226 91" fill="#94b781" stroke="#799e6d" stroke-width="4" stroke-linejoin="round"/><circle cx="180" cy="110" r="65" fill="#b3d19c"/><ellipse cx="180" cy="135" rx="43" ry="27" fill="#e4edc5"/><circle cx="157" cy="105" r="7" fill="#35443b"/><circle cx="203" cy="105" r="7" fill="#35443b"/><circle cx="159" cy="102" r="2.5" fill="#fff"/><circle cx="205" cy="102" r="2.5" fill="#fff"/><path d="M169 141Q180 150 192 141" fill="none" stroke="#657d5d" stroke-width="3" stroke-linecap="round"/><path d="M140 195L137 215M211 195L215 215" stroke="#8cae7e" stroke-width="20" stroke-linecap="round"/></svg>';
+}
+function render(){
+ petsDisplay.innerHTML='';
+ if(!sharedPets.length){const empty=document.createElement('div');empty.className='pet2d-scene';empty.innerHTML='<div class="pet2d-sun"></div><div class="pet2d-hill back"></div><div class="pet2d-hill"></div><div class="pet2d-ground"></div><div class="pet2d-hint">Votre petit monde vous attend ♡</div>';petsDisplay.append(empty);return;}
+ if(!activePetId||!sharedPets.some(p=>p.id===activePetId))activePetId=sharedPets[0].id;
+ const pet=sharedPets.find(p=>p.id===activePetId),scene=document.createElement('div');scene.className='pet2d-scene';
+ scene.innerHTML='<div class="pet2d-sun"></div><div class="pet2d-cloud one"></div><div class="pet2d-cloud two"></div><div class="pet2d-hill back"></div><div class="pet2d-hill"></div><div class="pet2d-ground"></div><div class="pet2d-path"></div><div class="pet2d-tree left">🌳</div><div class="pet2d-tree right">🌲</div><span class="pet2d-flower" style="left:13%">🌼</span><span class="pet2d-flower" style="left:82%;bottom:22%">🌷</span><span class="pet2d-flower" style="left:25%;bottom:10%">🌸</span>';
+ const hud=document.createElement('div');hud.className='pet-hud';hud.append(needBar('🍓 Faim',pet.hunger),needBar('🧼 Propreté',pet.cleanliness),needBar('⚡ Énergie',pet.energy),needBar('💗 Bonheur',pet.happiness));
+ const animal=document.createElement('div');animal.className='pet2d-animal';animal.innerHTML=illustration(pet.animal_type);animal.tabIndex=0;animal.setAttribute('role','button');animal.setAttribute('aria-label','Afficher les interactions avec '+pet.pet_name);
+ const toggle=()=>{petActionsOpen=!petActionsOpen;render();};animal.addEventListener('click',toggle);animal.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}});
+ const name=document.createElement('div');name.className='pet2d-nameplate';name.textContent=pet.pet_name+' ♡';
+ const bubbles=document.createElement('div');bubbles.className='pet-action-bubbles'+(petActionsOpen?'':' hidden');
+ petActions.forEach(a=>{const btn=document.createElement('button');btn.type='button';btn.title=a.label;btn.setAttribute('aria-label',a.label);btn.textContent=a.icon;btn.addEventListener('click',()=>{petActionsOpen=false;care(pet.id,a.id);});bubbles.append(btn);});
+ const switcher=document.createElement('div');switcher.className='pet-pet-switch';if(sharedPets.length>1)sharedPets.forEach(p=>{const btn=document.createElement('button');btn.type='button';btn.textContent=p.pet_name;btn.addEventListener('click',()=>{activePetId=p.id;petActionsOpen=false;render();});switcher.append(btn);});
+ scene.append(hud,bubbles,switcher,animal,name);petsDisplay.append(scene);
+ const add=$('openAdoption');if(add){add.disabled=sharedPets.length>=2;add.style.opacity=sharedPets.length>=2?'.45':'1';}
+}
+async function load(){
+ try{
+  const {data:{user},error:userError}=await supabaseClient.auth.getUser();if(userError)throw userError;if(!user){petsDisplay.textContent='Connecte-toi pour retrouver vos compagnons.';return;}currentUserId=user.id;
+  const {data,error}=await supabaseClient.from('couple_pets').select('*').order('created_at',{ascending:true});if(error)throw error;
+  const now=new Date(),list=[];
+  for(const pet of (data||[])){const last=new Date(pet.last_needs_update||pet.created_at||now),hours=Math.max(0,Math.floor((now-last)/3600000));if(hours>=1){const changes={hunger:Math.max(0,(Number(pet.hunger)||0)-hours*2),cleanliness:Math.max(0,(Number(pet.cleanliness)||0)-hours),happiness:Math.max(0,(Number(pet.happiness)||0)-Math.floor(hours/2)),energy:Math.min(100,(Number(pet.energy)||0)+hours),last_needs_update:new Date(last.getTime()+hours*3600000).toISOString()};const {error:updateError}=await supabaseClient.from('couple_pets').update(changes).eq('id',pet.id);list.push(updateError?pet:{...pet,...changes});}else list.push(pet);}
+  sharedPets=list;render();
+ }catch(e){console.error('Chargement des compagnons :',e);petsDisplay.innerHTML='<div class="pet2d-hint" style="position:relative;top:24px">Impossible de charger vos compagnons. Vérifie ta connexion puis réessaie.</div>';}
+}
+async function care(id,action){
+ const pet=sharedPets.find(p=>p.id===id);if(!pet)return;
+ const changes={feed:{hunger:25,happiness:3},play:{happiness:25,energy:-15,hunger:-5},cuddle:{happiness:20,energy:3},wash:{cleanliness:35,energy:-5},sleep:{energy:35,happiness:5}}[action];if(!changes)return;
+ const update={last_needs_update:new Date().toISOString()};Object.entries(changes).forEach(([k,v])=>update[k]=Math.max(0,Math.min(100,(Number(pet[k])||0)+v)));
+ const {error}=await supabaseClient.from('couple_pets').update(update).eq('id',id);if(error){message('Oups, impossible de s’occuper de ce compagnon.');console.error(error);return;}await load();
+}
+async function adopt(){
+ const name=petNameInput?.value.trim(),type=petTypeInput?.value;if(!name){message('Choisis d’abord un prénom ♡');return;}
+ const {data:{user},error:userError}=await supabaseClient.auth.getUser();if(userError||!user){message('Connecte-toi avant d’adopter.');return;}
+ if(sharedPets.some(p=>p.owner_id===user.id)){message('Tu as déjà choisi ton petit compagnon ♡');return;}if(sharedPets.length>=2){message('Votre petite famille compte déjà deux compagnons ! ♡');return;}
+ adoptPetButton.disabled=true;message('Préparation de l’adoption…');
+ const {error}=await supabaseClient.from('couple_pets').insert([{owner_id:user.id,animal_type:type,pet_name:name,hunger:100,cleanliness:100,energy:100,happiness:100,last_needs_update:new Date().toISOString()}]);adoptPetButton.disabled=false;
+ if(error){message(error.code==='23505'?'Tu as déjà adopté ton compagnon ♡':'Une erreur est survenue pendant l’adoption.');console.error(error);return;}
+ petNameInput.value='';$('petAdoptionModal')?.classList.add('hidden');await load();
+}
+adoptPetButton?.addEventListener('click',adopt);
+$('openAdoption')?.addEventListener('click',()=>{if(sharedPets.length<2)$('petAdoptionModal')?.classList.remove('hidden');});
+$('closeAdoption')?.addEventListener('click',()=>$('petAdoptionModal')?.classList.add('hidden'));
+$('petAdoptionModal')?.addEventListener('click',e=>{if(e.target.id==='petAdoptionModal')e.currentTarget.classList.add('hidden');});
+load();
+petChannel=supabaseClient.channel('two-souls-pets').on('postgres_changes',{event:'*',schema:'public',table:'couple_pets'},load).subscribe();
+})();
+</script>
+</body></html  let activePersonalStory=null,personalChapters=[],activePersonalChapter=null;
+  async function openPersonalStory(id){
+   const story=personalStories.find(x=>x.id===id);if(!story)return;
+   const {data:{user}}=await supabaseClient.auth.getUser();const mine=story.author_id===user?.id;
+   activePersonalStory=story;activePersonalChapter=null;
+   $('storyEditorHeading').textContent=story.title;
+   $('storyEditTitle').value=story.title;$('storyEditDescription').value=story.description||'';
+   $('storyEditTitle').readOnly=!mine;$('storyEditDescription').readOnly=!mine;
+   $('toggleStoryShare').classList.toggle('hidden',!mine);
+   $('toggleStoryShare').textContent=story.is_shared?'Retirer le partage':'Partager avec ma moitié ♡';
+   $('storyEditorStatus').textContent=mine?'Tes textes sont privés tant que tu ne partages pas cette histoire.':'Histoire partagée avec toi ♡';
+   $('storyChapterTitle').readOnly=!mine;$('storyChapterContent').readOnly=!mine;
+   $('saveStoryMeta').classList.toggle('hidden',!mine);$('saveStoryChapter').classList.toggle('hidden',!mine);$('addStoryChapter').classList.toggle('hidden',!mine);
+   const {data,error}=await supabaseClient.from('author_story_chapters').select('id,chapter_number,title,content').eq('story_id',id).order('chapter_number');
+   if(error){$('storyEditorStatus').textContent='Impossible de charger les chapitres : '+error.message;return;}
+   personalChapters=data||[];renderPersonalChapterTabs();
+   if(personalChapters.length)selectPersonalChapter(personalChapters[0].id);else{$('storyChapterTitle').value='';$('storyChapterContent').value='';}
+   navigate('storyEditorScreen');
+  }
+  function renderPersonalChapterTabs(){
+   $('storyChapterTabs').innerHTML=personalChapters.map(c=>'<button type="button" class="chapter-pill '+(c.id===activePersonalChapter?'active':'')+'" data-story-chapter="'+c.id+'">Chapitre '+c.chapter_number+'</button>').join('')||'<span class="notice">Aucun chapitre pour le moment.</span>';
+  }
+  function selectPersonalChapter(id){
+   const c=personalChapters.find(x=>x.id===id);if(!c)return;activePersonalChapter=id;
+   $('storyChapterTitle').value=c.title;$('storyChapterContent').value=c.content||'';renderPersonalChapterTabs();
+  }
+  $('storyEditorBack')?.addEventListener('click',async()=>{navigate('booksScreen');await loadBooks();});
+  $('storyChapterTabs')?.addEventListener('click',e=>{const b=e.target.closest('[data-story-chapter]');if(b)selectPersonalChapter(b.dataset.storyChapter);});
+  $('saveStoryMeta')?.addEventListener('click',async()=>{
+   if(!activePersonalStory)return;const title=$('storyEditTitle').value.trim();if(!title){$('storyEditorStatus').textContent='Le titre est obligatoire.';return;}
+   const {error}=await supabaseClient.from('author_stories').update({title,description:$('storyEditDescription').value.trim(),updated_at:new Date().toISOString()}).eq('id',activePersonalStory.id);
+   $('storyEditorStatus').textContent=error?'Erreur : '+error.message:'Informations enregistrées ♡';if(!error){activePersonalStory.title=title;activePersonalStory.description=$('storyEditDescription').value.trim();$('storyEditorHeading').textContent=title;}
+  });
+  $('toggleStoryShare')?.addEventListener('click',async()=>{
+   if(!activePersonalStory)return;const share=!activePersonalStory.is_shared;
+   if(share&&!confirm('Partager cette histoire avec Elea ? Elle pourra la lire, mais seule toi pourras la modifier.'))return;
+   const {error}=await supabaseClient.from('author_stories').update({is_shared:share,status:share?'published':'draft',updated_at:new Date().toISOString()}).eq('id',activePersonalStory.id);
+   if(error){$('storyEditorStatus').textContent='Erreur : '+error.message;return;}
+   activePersonalStory.is_shared=share;$('toggleStoryShare').textContent=share?'Retirer le partage':'Partager avec ma moitié ♡';
+   $('storyEditorStatus').textContent=share?'Ton histoire est maintenant partagée ♡':'Ton histoire est redevenue privée.';
+  });
+  $('addStoryChapter')?.addEventListener('click',()=>{
+   const number=(personalChapters.at(-1)?.chapter_number||0)+1;
+   activePersonalChapter=null;$('storyChapterTitle').value='Chapitre '+number;$('storyChapterContent').value='';renderPersonalChapterTabs();
+   $('storyChapterTitle').focus();$('storyEditorStatus').textContent='Nouveau chapitre : écris ton texte puis enregistre-le.';
+  });
+  $('saveStoryChapter')?.addEventListener('click',async()=>{
+   if(!activePersonalStory)return;const title=$('storyChapterTitle').value.trim();if(!title){$('storyEditorStatus').textContent='Donne un titre à ton chapitre.';return;}
+   const payload={story_id:activePersonalStory.id,chapter_number:personalChapters.find(x=>x.id===activePersonalChapter)?.chapter_number||((personalChapters.at(-1)?.chapter_number||0)+1),title,content:$('storyChapterContent').value,updated_at:new Date().toISOString()};
+   let result;
+   if(activePersonalChapter)result=await supabaseClient.from('author_story_chapters').update({title,content:payload.content,updated_at:payload.updated_at}).eq('id',activePersonalChapter);
+   else result=await supabaseClient.from('author_story_chapters').insert(payload);
+   if(result.error){$('storyEditorStatus').textContent='Erreur : '+result.error.message;return;}
+   const {data}=await supabaseClient.from('author_story_chapters').select('id,chapter_number,title,content').eq('story_id',activePersonalStory.id).order('chapter_number');
+   personalChapters=data||[];const saved=personalChapters.find(c=>c.title===title&&c.content===payload.content);activePersonalChapter=saved?.id||personalChapters.at(-1)?.id;renderPersonalChapterTabs();if(activePersonalChapter)selectPersonalChapter(activePersonalChapter);
+   $('storyEditorStatus').textContent='Chapitre enregistré avec succès ♡';
+  });
+  grid.addEventListener('click',e=>{
+   const tile=e.target.closest('#openNewStory');if(tile){$('newStoryModal').classList.remove('hidden');return;}
+   const item=e.target.closest('[data-personal-story]');if(item)openPersonalStory(item.dataset.personalStory);
+  });
+  $('saveNewStory')?.addEventListener('click',async()=>{
+   const title=$('newStoryTitle').value.trim();if(!title){$('newStoryStatus').textContent='Choisis un titre pour ton histoire.';return;}
+   const {data:{user}}=await supabaseClient.auth.getUser();if(!user){$('newStoryStatus').textContent='Connecte-toi pour créer une histoire.';return;}
+   const {data,error}=await supabaseClient.from('author_stories').insert({author_id:user.id,title,description:$('newStoryDescription').value.trim(),is_shared:false,status:'draft'}).select('id').single();
+   if(error){$('newStoryStatus').textContent='Erreur : '+error.message;return;}
+   $('newStoryModal').classList.add('hidden');$('newStoryTitle').value='';$('newStoryDescription').value='';
+   await loadBooks();await openPersonalStory(data.id);
+  });
  async function openBook(id){
    activeBook=books.find(b=>b.id===id);if(!activeBook)return;
    navigate('bookDetailScreen');
