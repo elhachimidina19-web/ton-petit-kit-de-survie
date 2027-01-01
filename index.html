@@ -1925,7 +1925,7 @@ petChannel = supabaseClient
    probe.style.cssText=[
      'position:fixed','left:-10000px','top:0','visibility:hidden','display:block',
      'width:'+width+'px','height:'+height+'px','min-height:0','max-height:none',
-     'overflow:visible','box-sizing:border-box','padding:clamp(18px,4vw,30px)',
+     'overflow:hidden','box-sizing:border-box','padding:clamp(18px,4vw,30px)',
      "font-family:Georgia,'Times New Roman',serif",'font-size:16px','line-height:1.5',
      'font-weight:400','letter-spacing:normal','white-space:pre-wrap','overflow-wrap:anywhere'
    ].join(';');
@@ -1934,23 +1934,36 @@ petChannel = supabaseClient
    const fits=value=>{probe.textContent=value;return probe.scrollHeight<=probe.clientHeight+1;};
    const flush=()=>{if(current.trim())result.push(current.trim());current='';};
    const addLine=line=>{
-     const candidate=current?current+'\n'+line:line;
-     if(fits(candidate)){current=candidate;return;}
-     if(current)flush();
-     if(fits(line)){current=line;return;}
-     // Une phrase exceptionnellement longue est coupée uniquement entre les mots.
-     const words=line.split(/\s+/);let part='';
-     words.forEach(word=>{
-       const next=part?part+' '+word:word;
-       if(part&&!fits(next)){current=part;flush();part=word;}else part=next;
-     });
-     if(part){current=part;}
+     let remaining=line;
+     while(remaining){
+       const candidate=current?current+'\\n'+remaining:remaining;
+       if(fits(candidate)){current=candidate;return;}
+       const words=remaining.split(/\\s+/);
+       let low=1,high=words.length,best=0;
+       while(low<=high){
+         const mid=Math.floor((low+high)/2);
+         const chunk=words.slice(0,mid).join(' ');
+         const test=current?current+'\\n'+chunk:chunk;
+         if(fits(test)){best=mid;low=mid+1;}else high=mid-1;
+       }
+       if(best>0){
+         const chunk=words.slice(0,best).join(' ');
+         current=current?current+'\\n'+chunk:chunk;
+         remaining=words.slice(best).join(' ');
+         if(remaining)flush();
+       }else{
+         if(current){flush();continue;}
+         // Un mot exceptionnellement long : le conserver sans bloquer la pagination.
+         current=remaining;
+         remaining='';
+       }
+     }
    };
-   String(content||'').replace(/\r/g,'').split('\n').forEach(raw=>{
+   String(content||'').replace(/\\r/g,'').split('\\n').forEach(raw=>{
      const line=raw.trim();if(!line)return;
      if(/^(DINA|ELEA)$/i.test(line)){flush();current=line;return;}
-     if(/^(Deuxième|Troisième|Quatrième|Cinquième|Première)\s+partie\b/i.test(line)||/^PARTIE\s+\d+/i.test(line)){flush();current=line;return;}
-     if(/^FIN DU CHAPITRE\b/i.test(line)){flush();current=line;return;}
+     if(/^(?:[1-6]\\.\\s|(?:Deuxième|Troisième|Quatrième|Cinquième|Première)\\s+partie\\b|PARTIE\\s+\\d+)/i.test(line)){flush();current=line;return;}
+     if(/^FIN DU CHAPITRE\\b/i.test(line)){flush();current=line;return;}
      addLine(line);
    });
    flush();probe.remove();return result.length?result:[''];
