@@ -399,6 +399,13 @@ body{
 .story-drafts-panel{margin:12px 0 18px;padding:16px;border:1px solid #efdce4;border-radius:20px;background:#fff9fb}
 .story-drafts-panel.hidden{display:none!important}
 .story-draft-row{width:100%;text-align:left;border:1px solid #f0dce5;background:#fff;border-radius:15px;padding:13px;margin:6px 0;color:#49343e}
+
+/* La carte de création reprend exactement le format des couvertures */
+.books-grid{align-items:start}
+.create-story-tile{aspect-ratio:2/3;min-height:0;height:auto;align-self:start;padding:14px;gap:clamp(8px,2.5vw,16px)}
+.create-story-tile .plus{width:clamp(48px,16vw,62px);height:clamp(48px,16vw,62px);flex-shrink:0}
+.create-story-tile strong{font-size:clamp(15px,4.5vw,19px)}
+.create-story-tile .book-heart{font-size:clamp(30px,10vw,42px);margin-top:0}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
