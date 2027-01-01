@@ -1419,4 +1419,72 @@ startCalendarSync();
  $('testPushButton').addEventListener('click',async()=>{const button=$('testPushButton'),label=$('testPushStatus');button.disabled=true;label.textContent='Envoi de la notification…';try{const u=await user();if(!u||!USERS.includes(u.id))throw Error('Compte non reconnu.');const result=await window.sendTwoSoulsPush(u.id,'test','💗 Test de two souls','Bonne nouvelle ! Les notifications de ton téléphone fonctionnent.');const sent=Number(result?.sent??result?.data?.sent??0);if(sent>0){label.textContent='Notification envoyée ! Regarde ton écran verrouillé ♡';}else if(result&&typeof result==='object'&&('sent' in result||'data' in result)){throw Error('Aucun abonnement actif confirmé par le serveur.');}else{label.textContent='Demande acceptée ! Vérifie ton écran verrouillé ♡';}}catch(e){console.error(e);label.textContent='Échec du test : '+(e.message||'erreur inconnue');}finally{button.disabled=false;}});
  refresh();
 })();
-</script></body></html>
+</script>
+<script>
+/* TWO SOULS — compagnon 2D et synchronisation */
+(()=>{
+const $=id=>document.getElementById(id);
+const petsDisplay=$('petsDisplay'),petNameInput=$('petName'),petTypeInput=$('petType'),adoptPetButton=$('adoptPetButton'),petMessage=$('petMessage');
+if(!petsDisplay||!window.supabase)return;
+let sharedPets=[],currentUserId=null,activePetId=null,petActionsOpen=false,petChannel=null;
+const petActions=[{id:'feed',icon:'🍓',label:'Nourrir'},{id:'play',icon:'🎾',label:'Jouer'},{id:'cuddle',icon:'💗',label:'Câliner'},{id:'wash',icon:'🫧',label:'Laver'},{id:'sleep',icon:'🌙',label:'Coucher'}];
+const message=t=>{if(petMessage)petMessage.textContent=t;};
+function needBar(label,value){const n=Math.max(0,Math.min(100,Number(value)||0));const el=document.createElement('div');el.className='pet-hud-item';el.innerHTML='<strong>'+label+' · '+n+'%</strong><div class="pet-hud-track"><div class="pet-hud-fill" style="width:'+n+'%"></div></div>';return el;}
+function illustration(type){
+ const shadow='<ellipse cx="180" cy="214" rx="105" ry="12" fill="#47634b" opacity=".14"/>';
+ if(type==='border_collie'||type==='dog'){
+  const coat=type==='border_collie'?'#fffaf3':'#d6a078',ear=type==='border_collie'?'#34313b':'#a66e4e';
+  return '<svg viewBox="0 0 360 245" role="img" aria-label="Petit chiot dessiné">'+shadow+'<path d="M104 162Q62 162 67 193Q73 215 111 186" fill="none" stroke="'+coat+'" stroke-width="19" stroke-linecap="round"/><ellipse cx="181" cy="163" rx="91" ry="57" fill="'+coat+'"/><path d="M128 193Q124 215 139 216M220 193Q224 215 239 214" fill="none" stroke="'+coat+'" stroke-width="19" stroke-linecap="round"/><path d="M130 80Q93 40 91 91Q91 126 130 139Z" fill="'+ear+'"/><path d="M230 80Q267 40 269 91Q269 126 230 139Z" fill="'+ear+'"/><ellipse cx="180" cy="119" rx="72" ry="69" fill="'+coat+'" stroke="#e9e1d8" stroke-width="2"/>'+(type==='border_collie'?'<path d="M116 95Q112 48 151 59L163 106L144 137Z" fill="#34313b"/><path d="M203 61Q247 44 245 98L220 137L198 112Z" fill="#34313b"/><path d="M151 62Q180 42 207 65L207 119Q180 143 151 119Z" fill="#fffaf3"/>':'')+'<ellipse cx="155" cy="119" rx="7" ry="9" fill="#493b3b"/><ellipse cx="205" cy="119" rx="7" ry="9" fill="#493b3b"/><circle cx="157" cy="116" r="2.5" fill="#fff"/><circle cx="207" cy="116" r="2.5" fill="#fff"/><ellipse cx="180" cy="143" rx="10" ry="7" fill="#594343"/><path d="M180 150Q170 162 158 151M180 150Q190 162 202 151" fill="none" stroke="#765b55" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="132" cy="143" rx="12" ry="7" fill="#f3b4ad" opacity=".6"/><ellipse cx="228" cy="143" rx="12" ry="7" fill="#f3b4ad" opacity=".6"/></svg>';
+ }
+ if(type==='otter')return '<svg viewBox="0 0 360 245" role="img" aria-label="Petite loutre dessinée">'+shadow+'<path d="M100 169Q52 178 65 201Q78 217 119 188" fill="none" stroke="#a97959" stroke-width="23" stroke-linecap="round"/><ellipse cx="180" cy="165" rx="92" ry="52" fill="#ad8060"/><ellipse cx="180" cy="177" rx="54" ry="29" fill="#f0d6b7"/><circle cx="180" cy="108" r="66" fill="#ad8060"/><circle cx="132" cy="61" r="19" fill="#9b6d50"/><circle cx="228" cy="61" r="19" fill="#9b6d50"/><circle cx="132" cy="61" r="9" fill="#eac9a7"/><circle cx="228" cy="61" r="9" fill="#eac9a7"/><ellipse cx="180" cy="127" rx="43" ry="31" fill="#f0d6b7"/><circle cx="158" cy="103" r="6" fill="#403333"/><circle cx="202" cy="103" r="6" fill="#403333"/><ellipse cx="180" cy="122" rx="9" ry="6" fill="#403333"/><path d="M180 129Q170 140 161 130M180 129Q190 140 199 130" fill="none" stroke="#795747" stroke-width="3" stroke-linecap="round"/></svg>';
+ return '<svg viewBox="0 0 360 245" role="img" aria-label="Bébé dinosaure dessiné">'+shadow+'<ellipse cx="176" cy="164" rx="91" ry="53" fill="#a8c795"/><path d="M105 170Q58 182 67 203Q77 216 119 190" fill="none" stroke="#8cae7e" stroke-width="24" stroke-linecap="round"/><path d="M130 75L142 49L159 76L178 42L195 77L215 54L226 91" fill="#94b781" stroke="#799e6d" stroke-width="4" stroke-linejoin="round"/><circle cx="180" cy="110" r="65" fill="#b3d19c"/><ellipse cx="180" cy="135" rx="43" ry="27" fill="#e4edc5"/><circle cx="157" cy="105" r="7" fill="#35443b"/><circle cx="203" cy="105" r="7" fill="#35443b"/><circle cx="159" cy="102" r="2.5" fill="#fff"/><circle cx="205" cy="102" r="2.5" fill="#fff"/><path d="M169 141Q180 150 192 141" fill="none" stroke="#657d5d" stroke-width="3" stroke-linecap="round"/><path d="M140 195L137 215M211 195L215 215" stroke="#8cae7e" stroke-width="20" stroke-linecap="round"/></svg>';
+}
+function render(){
+ petsDisplay.innerHTML='';
+ if(!sharedPets.length){const empty=document.createElement('div');empty.className='pet2d-scene';empty.innerHTML='<div class="pet2d-sun"></div><div class="pet2d-hill back"></div><div class="pet2d-hill"></div><div class="pet2d-ground"></div><div class="pet2d-hint">Votre petit monde vous attend ♡</div>';petsDisplay.append(empty);return;}
+ if(!activePetId||!sharedPets.some(p=>p.id===activePetId))activePetId=sharedPets[0].id;
+ const pet=sharedPets.find(p=>p.id===activePetId),scene=document.createElement('div');scene.className='pet2d-scene';
+ scene.innerHTML='<div class="pet2d-sun"></div><div class="pet2d-cloud one"></div><div class="pet2d-cloud two"></div><div class="pet2d-hill back"></div><div class="pet2d-hill"></div><div class="pet2d-ground"></div><div class="pet2d-path"></div><div class="pet2d-tree left">🌳</div><div class="pet2d-tree right">🌲</div><span class="pet2d-flower" style="left:13%">🌼</span><span class="pet2d-flower" style="left:82%;bottom:22%">🌷</span><span class="pet2d-flower" style="left:25%;bottom:10%">🌸</span>';
+ const hud=document.createElement('div');hud.className='pet-hud';hud.append(needBar('🍓 Faim',pet.hunger),needBar('🧼 Propreté',pet.cleanliness),needBar('⚡ Énergie',pet.energy),needBar('💗 Bonheur',pet.happiness));
+ const animal=document.createElement('div');animal.className='pet2d-animal';animal.innerHTML=illustration(pet.animal_type);animal.tabIndex=0;animal.setAttribute('role','button');animal.setAttribute('aria-label','Afficher les interactions avec '+pet.pet_name);
+ const toggle=()=>{petActionsOpen=!petActionsOpen;render();};animal.addEventListener('click',toggle);animal.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}});
+ const name=document.createElement('div');name.className='pet2d-nameplate';name.textContent=pet.pet_name+' ♡';
+ const bubbles=document.createElement('div');bubbles.className='pet-action-bubbles'+(petActionsOpen?'':' hidden');
+ petActions.forEach(a=>{const btn=document.createElement('button');btn.type='button';btn.title=a.label;btn.setAttribute('aria-label',a.label);btn.textContent=a.icon;btn.addEventListener('click',()=>{petActionsOpen=false;care(pet.id,a.id);});bubbles.append(btn);});
+ const switcher=document.createElement('div');switcher.className='pet-pet-switch';if(sharedPets.length>1)sharedPets.forEach(p=>{const btn=document.createElement('button');btn.type='button';btn.textContent=p.pet_name;btn.addEventListener('click',()=>{activePetId=p.id;petActionsOpen=false;render();});switcher.append(btn);});
+ scene.append(hud,bubbles,switcher,animal,name);petsDisplay.append(scene);
+ const add=$('openAdoption');if(add){add.disabled=sharedPets.length>=2;add.style.opacity=sharedPets.length>=2?'.45':'1';}
+}
+async function load(){
+ try{
+  const {data:{user},error:userError}=await supabaseClient.auth.getUser();if(userError)throw userError;if(!user){petsDisplay.textContent='Connecte-toi pour retrouver vos compagnons.';return;}currentUserId=user.id;
+  const {data,error}=await supabaseClient.from('couple_pets').select('*').order('created_at',{ascending:true});if(error)throw error;
+  const now=new Date(),list=[];
+  for(const pet of (data||[])){const last=new Date(pet.last_needs_update||pet.created_at||now),hours=Math.max(0,Math.floor((now-last)/3600000));if(hours>=1){const changes={hunger:Math.max(0,(Number(pet.hunger)||0)-hours*2),cleanliness:Math.max(0,(Number(pet.cleanliness)||0)-hours),happiness:Math.max(0,(Number(pet.happiness)||0)-Math.floor(hours/2)),energy:Math.min(100,(Number(pet.energy)||0)+hours),last_needs_update:new Date(last.getTime()+hours*3600000).toISOString()};const {error:updateError}=await supabaseClient.from('couple_pets').update(changes).eq('id',pet.id);list.push(updateError?pet:{...pet,...changes});}else list.push(pet);}
+  sharedPets=list;render();
+ }catch(e){console.error('Chargement des compagnons :',e);petsDisplay.innerHTML='<div class="pet2d-hint" style="position:relative;top:24px">Impossible de charger vos compagnons. Vérifie ta connexion puis réessaie.</div>';}
+}
+async function care(id,action){
+ const pet=sharedPets.find(p=>p.id===id);if(!pet)return;
+ const changes={feed:{hunger:25,happiness:3},play:{happiness:25,energy:-15,hunger:-5},cuddle:{happiness:20,energy:3},wash:{cleanliness:35,energy:-5},sleep:{energy:35,happiness:5}}[action];if(!changes)return;
+ const update={last_needs_update:new Date().toISOString()};Object.entries(changes).forEach(([k,v])=>update[k]=Math.max(0,Math.min(100,(Number(pet[k])||0)+v)));
+ const {error}=await supabaseClient.from('couple_pets').update(update).eq('id',id);if(error){message('Oups, impossible de s’occuper de ce compagnon.');console.error(error);return;}await load();
+}
+async function adopt(){
+ const name=petNameInput?.value.trim(),type=petTypeInput?.value;if(!name){message('Choisis d’abord un prénom ♡');return;}
+ const {data:{user},error:userError}=await supabaseClient.auth.getUser();if(userError||!user){message('Connecte-toi avant d’adopter.');return;}
+ if(sharedPets.some(p=>p.owner_id===user.id)){message('Tu as déjà choisi ton petit compagnon ♡');return;}if(sharedPets.length>=2){message('Votre petite famille compte déjà deux compagnons ! ♡');return;}
+ adoptPetButton.disabled=true;message('Préparation de l’adoption…');
+ const {error}=await supabaseClient.from('couple_pets').insert([{owner_id:user.id,animal_type:type,pet_name:name,hunger:100,cleanliness:100,energy:100,happiness:100,last_needs_update:new Date().toISOString()}]);adoptPetButton.disabled=false;
+ if(error){message(error.code==='23505'?'Tu as déjà adopté ton compagnon ♡':'Une erreur est survenue pendant l’adoption.');console.error(error);return;}
+ petNameInput.value='';$('petAdoptionModal')?.classList.add('hidden');await load();
+}
+adoptPetButton?.addEventListener('click',adopt);
+$('openAdoption')?.addEventListener('click',()=>{if(sharedPets.length<2)$('petAdoptionModal')?.classList.remove('hidden');});
+$('closeAdoption')?.addEventListener('click',()=>$('petAdoptionModal')?.classList.add('hidden'));
+$('petAdoptionModal')?.addEventListener('click',e=>{if(e.target.id==='petAdoptionModal')e.currentTarget.classList.add('hidden');});
+load();
+petChannel=supabaseClient.channel('two-souls-pets').on('postgres_changes',{event:'*',schema:'public',table:'couple_pets'},load).subscribe();
+})();
+</script>
+</body></html>
