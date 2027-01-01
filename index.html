@@ -100,29 +100,47 @@ body.reader-mode .reader-controls span,body.reader-mode .reader-hint{color:#ad9a
 @media(prefers-reduced-motion:reduce){.nav-menu,.nav-bubble{animation:none;transition:none}}
 
 
-/* Compagnons 3D manipulables */
-
-/* Univers 3D vivant des compagnons */
-.pet-world-card{position:relative;overflow:hidden;padding:14px 12px 20px;background:linear-gradient(180deg,#fffafd 0%,#f9eaf0 100%);border:1px solid #f1dfe7}
-.pet-world-card:before,.pet-world-card:after{content:"";position:absolute;border-radius:50%;pointer-events:none;filter:blur(1px)}
-.pet-world-card:before{width:150px;height:90px;left:-42px;top:18px;background:#f4dce7aa}
-.pet-world-card:after{width:180px;height:110px;right:-58px;top:30px;background:#e8e4f5aa}
+/* Univers 2D dessiné des compagnons — scène plein écran */
+#petScreen{padding:0 0 90px!important;max-width:none!important;overflow:hidden}
+#petScreen>.eyebrow,#petScreen>h1,#petScreen>.sub{margin-left:20px;margin-right:20px}
+#petScreen>.eyebrow{padding-top:18px}
+#petsDisplay{width:100%;margin:0}
+.pet-world-card{position:relative;overflow:hidden;width:100%;min-height:calc(100svh - 190px);margin:0!important;padding:0 0 18px!important;border:0!important;border-radius:0!important;background:#f7e9ef;box-shadow:none}
+.pet-world-card:before,.pet-world-card:after{display:none}
 .pet-world-card>*{position:relative;z-index:1}
-.pet3d-wrap{height:290px;max-width:100%;margin:2px auto 8px;border-radius:22px;overflow:hidden;position:relative;background:radial-gradient(ellipse at 50% 70%,#f4dce7 0%,#fff5f8 48%,#fffafd 100%);touch-action:pan-y;box-shadow:inset 0 0 35px #fff9}
-.pet3d-wrap canvas{display:block;width:100%;height:100%;touch-action:pan-y;outline:none}
-.pet3d-hint{font-size:11px;color:#a17c8c;text-align:center;margin:0 0 10px}
-.pet-action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:18px}
-.pet-action-grid button{min-height:48px;font-size:14px;box-shadow:0 5px 13px #8a496012}
+.pet2d-scene{position:relative;width:100%;height:clamp(470px,calc(100svh - 245px),760px);min-height:470px;overflow:hidden;background:linear-gradient(180deg,#b9d8e8 0%,#dce9e9 48%,#f6dfd8 100%);isolation:isolate}
+.pet2d-sun{position:absolute;width:92px;height:92px;border-radius:50%;right:11%;top:9%;background:#fff0c8;box-shadow:0 0 55px #fff0c899}
+.pet2d-cloud{position:absolute;width:130px;height:35px;border-radius:50px;background:#ffffffa8;filter:blur(1px)}
+.pet2d-cloud:before,.pet2d-cloud:after{content:"";position:absolute;bottom:8px;border-radius:50%;background:inherit}
+.pet2d-cloud:before{width:55px;height:55px;left:20px}.pet2d-cloud:after{width:42px;height:42px;right:18px}
+.pet2d-cloud.one{top:18%;left:7%}.pet2d-cloud.two{top:29%;right:7%;transform:scale(.7)}
+.pet2d-hill{position:absolute;left:-12%;right:-12%;bottom:16%;height:42%;border-radius:50% 50% 0 0;background:#a9c7a2;transform:rotate(-4deg)}
+.pet2d-hill.back{bottom:22%;height:35%;background:#c2d5b5;transform:rotate(5deg)}
+.pet2d-ground{position:absolute;inset:auto 0 0;height:29%;background:linear-gradient(180deg,#9fbd8b,#789e78)}
+.pet2d-path{position:absolute;bottom:-12%;left:31%;width:43%;height:43%;border-radius:50% 50% 0 0;background:#e8cdb0;transform:rotate(-7deg);opacity:.9}
+.pet2d-flower{position:absolute;bottom:15%;font-size:22px;filter:drop-shadow(0 2px 2px #4e6d4533)}
+.pet2d-tree{position:absolute;bottom:27%;font-size:clamp(60px,13vw,120px);filter:drop-shadow(0 7px 4px #4c6a4630)}
+.pet2d-tree.left{left:2%}.pet2d-tree.right{right:1%;font-size:clamp(48px,10vw,94px)}
+.pet2d-animal{position:absolute;left:50%;bottom:12%;width:min(72vw,390px);height:auto;transform:translateX(-50%);filter:drop-shadow(0 13px 8px #38513c55);animation:pet2d-bob 3s ease-in-out infinite;cursor:pointer}
+.pet2d-animal:active{transform:translateX(-50%) scale(.97)}
+@keyframes pet2d-bob{0%,100%{translate:0 0}50%{translate:0 -8px}}
+.pet2d-nameplate{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);padding:8px 18px;border-radius:22px;background:#fffaf0dd;color:#684e58;font-weight:750;white-space:nowrap;box-shadow:0 5px 18px #3d594022}
+.pet2d-hint{position:absolute;top:14px;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;padding:8px 13px;border-radius:20px;background:#fffaf0cc;color:#765c68;font-size:11px;text-align:center}
+.pet2d-info{padding:16px 18px 4px;background:linear-gradient(180deg,#fffafc,#f9edf2)}
+.pet2d-info h2{margin:0 0 3px;text-align:left}
+.pet2d-info .sub,.pet2d-info .notice{text-align:left}
+.pet-action-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:14px 0 8px}
+.pet-action-grid button{min-height:58px;padding:7px 3px;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;box-shadow:0 5px 13px #8a496012}
 .pet-action-grid button:disabled{opacity:.55}
-.pet-state{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:30px;background:#fff7fa;color:#946077;font-size:11px;margin:2px 0 10px}
-.pet-need{margin:12px 0}
-.pet-need-label{font-size:14px;margin-bottom:6px}
-.pet-need-track{height:10px;background:#f2dce5;border-radius:20px;overflow:hidden}
+.pet-need-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-top:12px}
+.pet-need{margin:0;text-align:left}
+.pet-need-label{font-size:12px;margin-bottom:5px;color:#775d69}
+.pet-need-track{height:8px;background:#f2dce5;border-radius:20px;overflow:hidden}
 .pet-need-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#e2a4bb,#a94f73);transition:width .5s ease}
-@media(min-width:650px){.pet3d-wrap{height:330px}}
-
-.pet-action-feedback{min-height:20px;color:#a45d78;font-size:12px;margin-top:8px;}
-@media (prefers-reduced-motion:reduce){.pet3d-wrap{scroll-behavior:auto}}
+.pet-action-feedback{min-height:20px;color:#a45d78;font-size:12px;margin-top:8px}
+.pet-family-note{padding:14px 18px;text-align:center;background:#fff8fb;color:#986d80;font-size:12px}
+@media(max-width:480px){.pet-action-grid{gap:5px}.pet-action-grid button{font-size:10px;min-height:55px}.pet2d-scene{height:clamp(450px,calc(100svh - 250px),650px)}}
+@media(prefers-reduced-motion:reduce){.pet2d-animal{animation:none}}
 
 
 /* Carnet de voyage Two Souls */
@@ -1184,77 +1202,78 @@ function makeNeedBar(label, value) {
   return line;
 }
 
+function pet2dIllustration(type) {
+  const common = '<ellipse cx="180" cy="210" rx="112" ry="17" fill="#47634b" opacity=".18"/>';
+  if (type === 'border_collie' || type === 'dog') {
+    const patch = type === 'border_collie'
+      ? '<path d="M101 103Q110 55 154 66Q170 74 164 112L143 137L108 129Z" fill="#25252b"/><path d="M189 85Q221 70 240 103L226 139L196 132Z" fill="#25252b"/>'
+      : '<path d="M100 104Q92 61 128 65L145 122L119 140Z" fill="#9b6949"/><path d="M207 74Q245 72 244 112L222 139L202 122Z" fill="#9b6949"/>';
+    const body = type === 'border_collie' ? '#f8f6f0' : '#c58a60';
+    return '<svg viewBox="0 0 360 230" role="img" aria-label="Petit chiot dessiné en 2D">'+common+'<path d="M93 151Q68 142 58 164Q50 182 72 184" fill="none" stroke="'+body+'" stroke-width="17" stroke-linecap="round"/><ellipse cx="173" cy="157" rx="94" ry="53" fill="'+body+'"/><path d="M117 165Q128 190 139 190L143 154Z" fill="#25252b"/><path d="M195 188L195 207M229 180L233 207" stroke="'+body+'" stroke-width="19" stroke-linecap="round"/>'+patch+'<ellipse cx="177" cy="112" rx="67" ry="61" fill="'+body+'"/><path d="M125 95Q130 45 158 63L162 105L143 126Z" fill="#25252b"/><path d="M194 64Q228 42 233 92L217 120L194 109Z" fill="#25252b"/><path d="M145 83Q176 54 205 84L208 116Q178 142 145 116Z" fill="#fff"/><ellipse cx="155" cy="111" rx="6" ry="8" fill="#342b2b"/><ellipse cx="198" cy="111" rx="6" ry="8" fill="#342b2b"/><ellipse cx="177" cy="132" rx="10" ry="7" fill="#342b2b"/><path d="M177 139Q168 151 158 140M177 139Q187 151 197 140" fill="none" stroke="#674d4d" stroke-width="3" stroke-linecap="round"/><path d="M149 93Q137 86 130 96M205 93Q217 86 225 96" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>';
+  }
+  if (type === 'otter') return '<svg viewBox="0 0 360 230" role="img" aria-label="Petite loutre dessinée en 2D">'+common+'<path d="M92 162Q43 171 55 192Q68 208 112 181" fill="none" stroke="#98694d" stroke-width="24" stroke-linecap="round"/><ellipse cx="178" cy="157" rx="91" ry="49" fill="#a97959"/><ellipse cx="180" cy="171" rx="58" ry="30" fill="#e9c9a7"/><path d="M129 187L125 207M220 185L225 207" stroke="#98694d" stroke-width="18" stroke-linecap="round"/><circle cx="180" cy="100" r="63" fill="#a97959"/><circle cx="134" cy="57" r="19" fill="#98694d"/><circle cx="226" cy="57" r="19" fill="#98694d"/><circle cx="134" cy="57" r="9" fill="#e9c9a7"/><circle cx="226" cy="57" r="9" fill="#e9c9a7"/><ellipse cx="180" cy="119" rx="43" ry="32" fill="#e9c9a7"/><circle cx="158" cy="96" r="6" fill="#302b2a"/><circle cx="202" cy="96" r="6" fill="#302b2a"/><ellipse cx="180" cy="115" rx="9" ry="6" fill="#302b2a"/><path d="M180 122Q170 136 160 125M180 122Q190 136 200 125" fill="none" stroke="#795747" stroke-width="3" stroke-linecap="round"/></svg>';
+  return '<svg viewBox="0 0 360 230" role="img" aria-label="Bébé dinosaure dessiné en 2D">'+common+'<ellipse cx="170" cy="158" rx="91" ry="54" fill="#9ebc8c"/><path d="M104 162Q52 178 56 195Q62 211 115 183" fill="none" stroke="#8cae7e" stroke-width="25" stroke-linecap="round"/><path d="M129 72L139 43L158 72L174 34L192 71L211 48L222 84" fill="#8cae7e" stroke="#789b70" stroke-width="4" stroke-linejoin="round"/><circle cx="180" cy="105" r="62" fill="#a8c795"/><path d="M135 61Q112 39 105 65L123 94Z" fill="#8cae7e"/><ellipse cx="180" cy="128" rx="42" ry="26" fill="#dce8b9"/><circle cx="157" cy="98" r="7" fill="#35443b"/><circle cx="203" cy="98" r="7" fill="#35443b"/><circle cx="159" cy="96" r="2" fill="#fff"/><circle cx="205" cy="96" r="2" fill="#fff"/><path d="M169 134Q180 143 192 134" fill="none" stroke="#657d5d" stroke-width="3" stroke-linecap="round"/><path d="M139 185L136 207M211 185L215 207" stroke="#8cae7e" stroke-width="20" stroke-linecap="round"/><circle cx="126" cy="125" r="6" fill="#83a978"/><circle cx="235" cy="144" r="5" fill="#83a978"/></svg>';
+}
+
 function renderPets() {
   if (!petsDisplay) return;
   petsDisplay.innerHTML = '';
-
   if (sharedPets.length === 0) {
-    petsDisplay.textContent = 'Vos deux petits compagnons attendent leur adoption ♡';
+    petsDisplay.innerHTML = '<div class="pet-family-note">Vos deux petits compagnons attendent leur adoption ♡</div>';
     return;
   }
-
-  sharedPets.forEach(pet => {
-    const details = petDetails[pet.animal_type] || { emoji: '🐾', label: 'Compagnon' };
+  sharedPets.forEach((pet, index) => {
+    const details = petDetails[pet.animal_type] || { emoji:'🐾', label:'Compagnon' };
     const card = document.createElement('div');
-    card.className = 'card center pet-world-card';
-    card.style.marginTop = '14px';
-
+    card.className = 'pet-world-card';
+    const scene = document.createElement('div');
+    scene.className = 'pet2d-scene';
+    scene.innerHTML = '<div class="pet2d-sun"></div><div class="pet2d-cloud one"></div><div class="pet2d-cloud two"></div><div class="pet2d-hill back"></div><div class="pet2d-hill"></div><div class="pet2d-ground"></div><div class="pet2d-path"></div><div class="pet2d-tree left">🌳</div><div class="pet2d-tree right">🌲</div><span class="pet2d-flower" style="left:13%">🌼</span><span class="pet2d-flower" style="left:82%;bottom:22%">🌷</span><span class="pet2d-flower" style="left:25%;bottom:10%">🌸</span><div class="pet2d-hint">Un petit monde rien qu’à vous · touche ton compagnon ♡</div>';
     const animal = document.createElement('div');
-    animal.className = 'pet3d-wrap';
-    animal.setAttribute('role', 'img');
-    animal.setAttribute('aria-label', details.label + ' en 3D. Faites glisser pour le tourner.');
-    const hint = document.createElement('p');
-    hint.className = 'pet3d-hint';
-    hint.textContent = '↔ Fais glisser pour tourner · touche-le pour une surprise';
+    animal.className = 'pet2d-animal';
+    animal.innerHTML = pet2dIllustration(pet.animal_type);
+    animal.setAttribute('role','button');
+    animal.setAttribute('tabindex','0');
+    animal.setAttribute('aria-label','Faire un câlin à '+pet.pet_name);
+    animal.addEventListener('click',()=>careForPet(pet.id,'cuddle'));
+    animal.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();careForPet(pet.id,'cuddle')}});
+    const nameplate = document.createElement('div');
+    nameplate.className = 'pet2d-nameplate';
+    nameplate.textContent = pet.pet_name+' ♡';
+    scene.append(animal,nameplate);
 
-    const name = document.createElement('h2');
-    name.textContent = pet.pet_name;
-    name.style.margin = '8px 0';
-
-    const type = document.createElement('p');
-    type.className = 'sub';
-    type.textContent = details.label;
-
+    const info = document.createElement('div');
+    info.className = 'pet2d-info';
+    const title = document.createElement('h2');
+    title.textContent = pet.pet_name;
     const owner = document.createElement('p');
     owner.className = 'notice';
-    owner.textContent = pet.owner_id === currentUserId
-      ? 'Ton petit compagnon ♡'
-      : 'Le compagnon de ta moitié ♡';
-
-    card.append(animal, hint, name, type, owner);
-    if (window.createPet3D) window.createPet3D(animal, pet.animal_type);
-    card.appendChild(makeNeedBar('🍓 Faim', pet.hunger));
-    card.appendChild(makeNeedBar('🧼 Propreté', pet.cleanliness));
-    card.appendChild(makeNeedBar('⚡ Énergie', pet.energy));
-    card.appendChild(makeNeedBar('💗 Bonheur', pet.happiness));
-
+    owner.textContent = pet.owner_id === currentUserId ? 'Ton petit compagnon ♡' : 'Le compagnon de ta moitié ♡';
     const actions = document.createElement('div');
     actions.className = 'pet-action-grid';
-
-    petActions.forEach(action => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'soft';
-      button.textContent = action.label;
-      button.addEventListener('click', () => { if (window.animatePet3D) window.animatePet3D(animal, action.id); careForPet(pet.id, action.id); });
+    petActions.forEach(action=>{
+      const button=document.createElement('button');
+      button.type='button';button.className='soft';
+      button.innerHTML=action.label.replace(' ','<br>');
+      button.addEventListener('click',()=>careForPet(pet.id,action.id));
       actions.appendChild(button);
     });
-
-    card.appendChild(actions);
+    const needs=document.createElement('div');
+    needs.className='pet-need-grid';
+    needs.append(
+      makeNeedBar('🍓 Faim',pet.hunger),
+      makeNeedBar('🧼 Propreté',pet.cleanliness),
+      makeNeedBar('⚡ Énergie',pet.energy),
+      makeNeedBar('💗 Bonheur',pet.happiness)
+    );
+    info.append(title,owner,actions,needs);
+    card.append(scene,info);
     petsDisplay.appendChild(card);
   });
-
-  if (sharedPets.length < 2) {
-    const reminder = document.createElement('p');
-    reminder.className = 'notice center';
-    reminder.textContent = 'Votre deuxième petit compagnon attend encore son arrivée ♡';
-    petsDisplay.appendChild(reminder);
-  } else {
-    const reminder = document.createElement('p');
-    reminder.className = 'notice center';
-    reminder.textContent = 'Votre petite famille est au complet ! Prenez soin des deux ♡';
-    petsDisplay.appendChild(reminder);
-  }
+  const reminder=document.createElement('div');
+  reminder.className='pet-family-note';
+  reminder.textContent=sharedPets.length<2?'Votre deuxième petit compagnon attend encore son arrivée ♡':'Votre petite famille est au complet ! Prenez soin des deux ♡';
+  petsDisplay.appendChild(reminder);
 }
 
 async function loadSharedPets() {
