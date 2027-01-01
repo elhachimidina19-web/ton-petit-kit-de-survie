@@ -1920,8 +1920,7 @@ petChannel = supabaseClient
    const page=$('readerPage');
    const width=Math.max(280,window.innerWidth-28);
    const height=Math.max(420,window.innerHeight*.64);
-   const probe=page.cloneNode(false);
-   probe.removeAttribute('id');
+   const probe=document.createElement('div');
    probe.style.cssText=[
      'position:fixed','left:-10000px','top:0','visibility:hidden','display:block',
      'width:'+width+'px','height:'+height+'px','min-height:0','max-height:none',
@@ -1936,34 +1935,33 @@ petChannel = supabaseClient
    const addLine=line=>{
      let remaining=line;
      while(remaining){
-       const candidate=current?current+'\\n'+remaining:remaining;
+       const candidate=current?current+'\n'+remaining:remaining;
        if(fits(candidate)){current=candidate;return;}
-       const words=remaining.split(/\\s+/);
+       const words=remaining.split(/\s+/);
        let low=1,high=words.length,best=0;
        while(low<=high){
          const mid=Math.floor((low+high)/2);
          const chunk=words.slice(0,mid).join(' ');
-         const test=current?current+'\\n'+chunk:chunk;
+         const test=current?current+'\n'+chunk:chunk;
          if(fits(test)){best=mid;low=mid+1;}else high=mid-1;
        }
        if(best>0){
          const chunk=words.slice(0,best).join(' ');
-         current=current?current+'\\n'+chunk:chunk;
+         current=current?current+'\n'+chunk:chunk;
          remaining=words.slice(best).join(' ');
          if(remaining)flush();
        }else{
          if(current){flush();continue;}
-         // Un mot exceptionnellement long : le conserver sans bloquer la pagination.
          current=remaining;
          remaining='';
        }
      }
    };
-   String(content||'').replace(/\\r/g,'').split('\\n').forEach(raw=>{
+   String(content||'').replace(/\r/g,'').split('\n').forEach(raw=>{
      const line=raw.trim();if(!line)return;
      if(/^(DINA|ELEA)$/i.test(line)){flush();current=line;return;}
-     if(/^(?:[1-6]\\.\\s|(?:Deuxième|Troisième|Quatrième|Cinquième|Première)\\s+partie\\b|PARTIE\\s+\\d+)/i.test(line)){flush();current=line;return;}
-     if(/^FIN DU CHAPITRE\\b/i.test(line)){flush();current=line;return;}
+     if(/^(?:[1-6]\.\s|(?:Deuxième|Troisième|Quatrième|Cinquième|Première)\s+partie\b|PARTIE\s+\d+)/i.test(line)){flush();current=line;return;}
+     if(/^FIN DU CHAPITRE\b/i.test(line)){flush();current=line;return;}
      addLine(line);
    });
    flush();probe.remove();return result.length?result:[''];
