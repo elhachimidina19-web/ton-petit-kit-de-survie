@@ -1571,7 +1571,8 @@ load();
 petChannel=supabaseClient.channel('two-souls-pets').on('postgres_changes',{event:'*',schema:'public',table:'couple_pets'},load).subscribe();
 })();
 </script>
-</body></html  let activePersonalStory=null,personalChapters=[],activePersonalChapter=null;
+<script>
+  let activePersonalStory=null,personalChapters=[],activePersonalChapter=null;
   async function openPersonalStory(id){
    const story=personalStories.find(x=>x.id===id);if(!story)return;
    const {data:{user}}=await supabaseClient.auth.getUser();const mine=story.author_id===user?.id;
