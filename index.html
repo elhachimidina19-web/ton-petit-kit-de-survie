@@ -384,6 +384,21 @@ body{
 .top .brand{filter:none!important;text-shadow:0 1px 0 #fff8!important}
 .top .brand span{filter:none!important}
 
+
+/* Bibliothèque personnelle : création et brouillons */
+.books-heading-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:8px 0 14px}
+.books-heading-row h1{margin:0}
+.drafts-shortcut{border:1px solid #f2d5e0;background:linear-gradient(145deg,#fbeaf0,#f6dce7);color:#873e59;border-radius:20px;padding:12px 16px;font-weight:700;box-shadow:0 5px 16px #873e5912}
+.create-story-tile{min-height:320px;width:100%;border:2px dashed #e6afc3;border-radius:25px;background:linear-gradient(145deg,#fff0f5,#f9e3eb);color:#914b67;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;padding:20px;text-align:center;box-shadow:0 8px 24px #873e5910}
+.create-story-tile .plus{width:62px;height:62px;border:2px solid #d99ab2;border-radius:20px;display:grid;place-items:center;font-size:39px;font-weight:300}
+.create-story-tile strong{font-size:19px;line-height:1.3}.create-story-tile .book-heart{font-size:42px;margin-top:8px}
+.story-modal{position:fixed;inset:0;z-index:30;background:#35242c66;display:flex;align-items:flex-end;justify-content:center;padding:14px}
+.story-modal.hidden{display:none!important}.story-sheet{position:relative;width:min(100%,480px);max-height:88vh;overflow:auto;background:#fffafd;border-radius:27px;padding:25px 20px calc(22px + env(safe-area-inset-bottom));box-shadow:0 15px 50px #33202b44}
+.story-sheet input,.story-sheet textarea{width:100%;padding:13px;border:1px solid #efdce4;border-radius:13px;background:#fff;margin:7px 0 14px;color:#49343e}.story-sheet textarea{min-height:100px;resize:vertical}.story-sheet label{font-size:12px;color:#987f89;font-weight:700}.story-sheet .primary{width:100%}.story-close{position:absolute;right:14px;top:13px;border:0;border-radius:50%;width:34px;height:34px;background:#f8eaf0;color:#873e59;font-size:22px}
+.story-chip{display:inline-block;font-size:10px;font-weight:700;color:#873e59;background:#f9e8ef;border-radius:12px;padding:5px 8px;margin-top:5px}
+.story-drafts-panel{margin:12px 0 18px;padding:16px;border:1px solid #efdce4;border-radius:20px;background:#fff9fb}
+.story-drafts-panel.hidden{display:none!important}
+.story-draft-row{width:100%;text-align:left;border:1px solid #f0dce5;background:#fff;border-radius:15px;padding:13px;margin:6px 0;color:#49343e}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 </head>
@@ -571,11 +586,13 @@ body{
 
 <section class="screen" id="booksScreen">
   <div class="eyebrow">♡ NOTRE BIBLIOTHÈQUE</div>
-  <h1>Nos livres</h1>
+  <div class="books-heading-row"><h1>Nos livres</h1><button class="drafts-shortcut" id="toggleStoryDrafts" type="button">▤ &nbsp;Nos brouillons</button></div>
   <p class="sub">Des histoires à découvrir, page après page.</p>
+  <div id="storyDraftsPanel" class="story-drafts-panel hidden"><h3>Mes brouillons</h3><div id="storyDraftsList" class="notice">Chargement…</div></div>
   <div id="booksLoading" class="notice">Chargement de la bibliothèque…</div>
   <div id="booksGrid" class="books-grid"></div>
   <p id="booksMessage" class="notice"></p>
+  <div class="story-modal hidden" id="newStoryModal"><div class="story-sheet"><button class="story-close" id="closeNewStory" type="button">×</button><div class="eyebrow">♡ UNE NOUVELLE AVENTURE</div><h2>Créer une histoire</h2><label for="newStoryTitle">Titre de l'histoire</label><input id="newStoryTitle" maxlength="120" placeholder="Le titre de ton roman"><label for="newStoryDescription">Résumé (facultatif)</label><textarea id="newStoryDescription" maxlength="2000" placeholder="De quoi parle ton histoire ?"></textarea><p class="notice">Ton histoire sera privée et enregistrée dans tes brouillons. Tu pourras la partager plus tard.</p><button class="primary" id="saveNewStory" type="button">Créer mon histoire ♡</button><p class="notice" id="newStoryStatus"></p></div></div>
 </section>
 <section class="screen" id="bookDetailScreen">
   <button class="book-back" data-go="booksScreen">← Bibliothèque</button>
@@ -1290,7 +1307,41 @@ startCalendarSync();
    if(!books.length){$('booksMessage').textContent='Aucun livre pour le moment.';return;}
    $('booksMessage').textContent='';
    grid.innerHTML=books.map(b=>`<button class="book-tile" data-book="${b.id}">${b.cover_url?`<div class="book-cover" style="background-image:url('${esc(b.cover_url)}');background-size:cover"></div>`:cover(b.title)}<h3>${esc(b.title)}</h3><p>${esc(b.author||'')}</p></button>`).join('');
+   await loadPersonalStories();
  }
+
+ async function loadPersonalStories(){
+  const {data:{user}}=await supabaseClient.auth.getUser();if(!user)return;
+  const {data,error}=await supabaseClient.from('author_stories').select('id,title,description,is_shared,status,author_id,created_at').order('updated_at',{ascending:false});
+  if(error){$('booksMessage').textContent='Impossible de charger tes histoires : '+error.message;return;}
+  personalStories=data||[];
+  const mine=personalStories.filter(x=>x.author_id===user.id),shared=personalStories.filter(x=>x.author_id!==user.id&&x.is_shared);
+  const tile='<button class="create-story-tile" id="openNewStory" type="button"><span class="plus">+</span><strong>Créer une<br>nouvelle histoire</strong><span class="book-heart">♡📖</span></button>';
+  const cards=[...mine,...shared].map(x=>'<button class="book-tile personal-story-tile" data-personal-story="'+x.id+'"><div class="book-cover"><strong>'+esc(x.title)+'</strong><small>♡ '+(x.is_shared?'PARTAGÉ':'PRIVÉ')+'</small></div><h3>'+esc(x.title)+'</h3><p>'+esc(x.author_id===user.id?'Ton histoire':'Histoire partagée')+'</p><span class="story-chip">'+(x.status==='draft'?'Brouillon':'En cours')+'</span></button>').join('');
+  grid.insertAdjacentHTML('beforeend',cards+tile);
+  const drafts=mine.filter(x=>x.status==='draft');$('storyDraftsList').innerHTML=drafts.length?drafts.map(x=>'<button class="story-draft-row" data-personal-story="'+x.id+'"><strong>'+esc(x.title)+'</strong><br><small>Modifié le '+new Date(x.created_at).toLocaleDateString('fr-FR')+'</small></button>').join(''):'Aucun brouillon pour le moment ♡';
+ }
+ let personalStories=[];
+ $('toggleStoryDrafts')?.addEventListener('click',()=>{$('storyDraftsPanel').classList.toggle('hidden');});
+ $('closeNewStory')?.addEventListener('click',()=>$('newStoryModal').classList.add('hidden'));
+ $('openNewStory')?.addEventListener('click',()=>$('newStoryModal').classList.remove('hidden'));
+ grid.addEventListener('click',async e=>{
+  const tile=e.target.closest('#openNewStory');if(tile){$('newStoryModal').classList.remove('hidden');return;}
+  const item=e.target.closest('[data-personal-story]');if(!item)return;
+  const story=personalStories.find(x=>x.id===item.dataset.personalStory);if(!story)return;
+  const {data:{user}}=await supabaseClient.auth.getUser();const mine=story.author_id===user?.id;
+  const action=mine?prompt('Histoire : '+story.title+'\n\nTape « chapitre » pour ajouter un chapitre, « partager » pour la partager ou « privé » pour retirer le partage.'):null;
+  if(!mine){alert(story.description||'Une histoire partagée avec toi ♡');return;}
+  if(!action)return;
+  if(action.toLowerCase()==='partager'||action.toLowerCase()==='privé'){
+   const share=action.toLowerCase()==='partager';const {error}=await supabaseClient.from('author_stories').update({is_shared:share,status:share?'published':'draft',updated_at:new Date().toISOString()}).eq('id',story.id);
+   if(error)alert('Impossible de modifier le partage : '+error.message);else{alert(share?'Histoire partagée avec Elea ♡':'Histoire redevenue privée.');loadBooks();}return;
+  }
+  if(action.toLowerCase()==='chapitre'){
+   const title=prompt('Titre du chapitre :');if(!title)return;const {data:chapters}=await supabaseClient.from('author_story_chapters').select('chapter_number').eq('story_id',story.id).order('chapter_number',{ascending:false}).limit(1);const number=(chapters?.[0]?.chapter_number||0)+1;const content=prompt('Écris le contenu de ton chapitre :');if(content===null)return;const {error}=await supabaseClient.from('author_story_chapters').insert({story_id:story.id,chapter_number:number,title,content});alert(error?'Impossible d’enregistrer le chapitre : '+error.message:'Chapitre enregistré dans ton histoire ♡');
+  }
+ });
+ $('saveNewStory')?.addEventListener('click',async()=>{const title=$('newStoryTitle').value.trim();if(!title){$('newStoryStatus').textContent='Choisis un titre pour ton histoire.';return;}const {data:{user}}=await supabaseClient.auth.getUser();if(!user){$('newStoryStatus').textContent='Connecte-toi pour créer une histoire.';return;}const {error}=await supabaseClient.from('author_stories').insert({author_id:user.id,title,description:$('newStoryDescription').value.trim(),is_shared:false,status:'draft'});if(error){$('newStoryStatus').textContent='Erreur : '+error.message;return;}$('newStoryModal').classList.add('hidden');$('newStoryTitle').value='';$('newStoryDescription').value='';await loadBooks();});
  async function openBook(id){
    activeBook=books.find(b=>b.id===id);if(!activeBook)return;
    navigate('bookDetailScreen');
